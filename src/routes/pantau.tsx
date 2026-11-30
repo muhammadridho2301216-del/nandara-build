@@ -9,6 +9,7 @@ import {
   LogOut,
   MapPin,
   MessageSquare,
+  Rotate3d,
   X,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -17,6 +18,7 @@ import { Wordmark } from "@/components/site/header";
 import { MediaComments } from "@/components/site/media-comments";
 import { postCommentTo } from "@/lib/comments-client";
 import { SortToggle, type Urut } from "@/components/site/sort-toggle";
+import { TourViewer } from "@/components/site/tour-viewer";
 import { countByMedia, type PublicComment } from "@/lib/comments";
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { waLink } from "@/content/site";
@@ -30,6 +32,8 @@ import {
   portalFileUrl,
   sortGaleri,
   type GaleriItem,
+  type TurRuang,
+  versiAktif,
   type PortalView,
 } from "@/lib/portal-types";
 import {
@@ -352,6 +356,90 @@ function GalleryCard({ items }: { items: GaleriItem[] }) {
   );
 }
 
+/**
+ * Tur virtual 360° (FR-W3). Pannellum baru diunduh saat "Buka tur" ditekan, jadi
+ * halaman tetap ringan bagi klien yang tidak membukanya.
+ */
+function TourCard({ ruang }: { ruang: TurRuang[] }) {
+  const tampil = ruang.filter((r) => r.versi.length > 0);
+  const [open, setOpen] = useState(false);
+  const [scene, setScene] = useState(tampil[0]?.id ?? "");
+  const [pilihan, setPilihan] = useState<Record<string, string>>({});
+  if (tampil.length === 0) return null;
+  const aktif = tampil.find((r) => r.id === scene) ?? tampil[0]!;
+  const versi = versiAktif(aktif, pilihan);
+
+  return (
+    <Card title="Tur virtual 360°">
+      <p className="text-[0.9375rem] text-beton">
+        Lihat kondisi {tampil.length} ruangan dari segala arah. Seret untuk melihat sekeliling, klik
+        titik navigasi untuk pindah ruangan.
+      </p>
+      {!open ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-arang px-5 text-sm font-medium text-kapur hover:bg-beton"
+        >
+          <Rotate3d className="h-4 w-4" aria-hidden />
+          Buka tur 360°
+        </button>
+      ) : (
+        <div className="mt-4">
+          <div role="group" aria-label="Pilih ruangan" className="flex flex-wrap gap-2">
+            {tampil.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                aria-pressed={r.id === aktif.id}
+                onClick={() => setScene(r.id)}
+                className={cn(
+                  "rounded-full border px-4 py-2 text-sm transition-colors",
+                  r.id === aktif.id
+                    ? "border-arang bg-arang text-kapur"
+                    : "border-batu bg-white text-beton hover:border-abu",
+                )}
+              >
+                {r.nama}
+              </button>
+            ))}
+          </div>
+          <TourViewer
+            className="mt-3 aspect-[4/3] sm:aspect-video"
+            ruang={tampil}
+            pilihan={pilihan}
+            scene={aktif.id}
+            onSceneChange={setScene}
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-abu" data-testid="tur-keterangan">
+              {aktif.nama} · {versi?.milestone}
+              {versi?.tanggal ? ` · ${formatDate(versi.tanggal)}` : ""}
+            </p>
+            {aktif.versi.length > 1 && (
+              <label className="flex items-center gap-2 text-sm text-beton">
+                Milestone
+                <select
+                  value={versi?.id ?? ""}
+                  onChange={(e) => setPilihan((x) => ({ ...x, [aktif.id]: e.target.value }))}
+                  className="h-10 rounded-md border border-batu bg-white px-3 text-sm text-arang"
+                >
+                  {[...aktif.versi].reverse().map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.milestone}
+                      {v.tanggal ? ` (${formatDate(v.tanggal)})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function Dashboard({ p }: { p: PortalView }) {
   const paid = p.termin.filter((t) => t.status === "lunas");
   const paidTotal = paid.reduce((s, t) => s + t.nominal, 0);
@@ -461,6 +549,7 @@ function Dashboard({ p }: { p: PortalView }) {
           </Card>
 
           <GalleryCard items={p.galeri} />
+          <TourCard ruang={p.tur.ruang} />
         </div>
 
         <div className="space-y-6">

@@ -43,6 +43,7 @@ import { Btn, Field, inputCls } from "./ui";
 import { ActivityLog } from "./activity-log";
 import { CommentsAdmin } from "./comments-admin";
 import { GalleryAdmin } from "./gallery-admin";
+import { TourAdmin } from "./tour-admin";
 import { uploadDocument, uploadGalleryFile } from "./upload";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -71,6 +72,7 @@ const EMPTY: ClientProjectInput = {
   termin: [],
   laporan: [],
   galeri: [],
+  tur: { ruang: [] },
   dokumen: [],
   aktif: true,
 };
@@ -830,6 +832,15 @@ function Editor({
               )
             }
             onRemove={(id) => removeMedia([id])}
+          />
+        </Section>
+
+        <Section disabled={locked} title="Tur virtual 360°">
+          <TourAdmin
+            ruang={f.tur?.ruang ?? []}
+            onChange={(ruang) => setF((x) => ({ ...x, tur: { ruang } }))}
+            onUploaded={(id) => uploaded.current.add(id)}
+            onDropFile={dropFile}
           />
         </Section>
 

@@ -3,7 +3,7 @@
  * Internal saja — tidak pernah dikirim ke portal klien.
  */
 import type { SessionRole } from "./roles";
-import { formatPersen, PAY_STATUS_LABEL, type ClientProject } from "./portal-types";
+import { formatPersen, PAY_STATUS_LABEL, type ClientProject, type TurRuang } from "./portal-types";
 
 export const ACTIVITY_TYPES = [
   "buat_proyek",
@@ -67,7 +67,7 @@ type Snapshot = Pick<
   | "dokumen"
   | "laporan"
   | "galeri"
->;
+> & { tur?: { ruang: TurRuang[] } };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const list = (xs: string[], max = 3) =>
@@ -171,6 +171,38 @@ export function describeChanges(before: Snapshot | undefined, after: Snapshot): 
     return old && old.tanggal !== g.tanggal;
   });
   if (redated.length) push("unggah_media", `Mengoreksi tanggal ambil ${redated.length} media.`);
+
+  // Tur 360° (FR-W3): unggah = versi milestone baru; struktur ruangan/titik = info tur.
+  const rBefore = before?.tur?.ruang ?? [];
+  const rAfter = after.tur?.ruang ?? [];
+  const versiOf = (rs: TurRuang[]) =>
+    rs.flatMap((r) => r.versi.map((v) => ({ ...v, ruang: r.nama })));
+  const vBefore = versiOf(rBefore);
+  const vAfter = versiOf(rAfter);
+  const vAdded = vAfter.filter((v) => !vBefore.some((x) => x.id === v.id));
+  const vRemoved = vBefore.filter((v) => !vAfter.some((x) => x.id === v.id));
+  if (vAdded.length)
+    push(
+      "unggah_media",
+      `Mengunggah panorama 360° ${list(vAdded.map((v) => `${v.ruang} (${v.milestone})`))}.`,
+    );
+  if (vRemoved.length)
+    push(
+      "hapus_media",
+      `Menghapus panorama 360° ${list(vRemoved.map((v) => `${v.ruang} (${v.milestone})`))}.`,
+    );
+  const rAdded = rAfter.filter((r) => !rBefore.some((x) => x.id === r.id));
+  const rRemoved = rBefore.filter((r) => !rAfter.some((x) => x.id === r.id));
+  const titikChanged = rAfter.some((r) => {
+    const old = rBefore.find((x) => x.id === r.id);
+    return old && (!same(old.titik, r.titik) || old.nama !== r.nama);
+  });
+  const turNotes = [
+    rAdded.length ? `menambah ruangan ${list(rAdded.map((r) => r.nama))}` : "",
+    rRemoved.length ? `menghapus ruangan ${list(rRemoved.map((r) => r.nama))}` : "",
+    titikChanged ? "mengubah nama ruangan/titik navigasi" : "",
+  ].filter(Boolean);
+  if (turNotes.length) push("ubah_info", `Tur 360°: ${turNotes.join("; ")}.`);
 
   // Laporan progres
   const lBefore = before?.laporan ?? [];

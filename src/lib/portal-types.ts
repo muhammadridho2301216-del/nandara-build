@@ -206,6 +206,77 @@ export function withGaleri<
   return { ...raw, galeri };
 }
 
+/* ───────────── Tur virtual 360° (FR-W3) ───────────── */
+
+/** Satu foto panorama untuk satu milestone. Versi lama tetap disimpan. */
+export const turVersiSchema = z.object({
+  id: fileId,
+  milestone: z.string().trim().min(2, "Isi label milestone, mis. Struktur selesai").max(80),
+  tanggal: dateStr,
+  /** Nama file asli dari perangkat. */
+  nama: z.string().trim().max(200),
+  /** Ukuran piksel hasil kompresi — menentukan sudut pandang (360° penuh atau sebagian). */
+  lebar: z.number().int().min(1).max(20000),
+  tinggi: z.number().int().min(1).max(20000),
+});
+
+/** Titik navigasi ke ruangan lain di tur yang sama (posisi dalam derajat). */
+export const turTitikSchema = z.object({
+  id: z.string().max(64),
+  keRuang: z.string().max(64),
+  yaw: z.number().min(-180).max(180),
+  pitch: z.number().min(-90).max(90),
+});
+
+export const turRuangSchema = z.object({
+  id: z.string().max(64),
+  nama: z.string().trim().min(2, "Isi nama ruangan/lantai").max(80),
+  /** Urut lama → baru; versi terakhir = tampilan bawaan. */
+  versi: z.array(turVersiSchema).max(30),
+  titik: z.array(turTitikSchema).max(20),
+});
+
+export type TurVersi = z.output<typeof turVersiSchema>;
+export type TurTitik = z.output<typeof turTitikSchema>;
+export type TurRuang = z.output<typeof turRuangSchema>;
+
+/**
+ * Sudut pandang panorama dari rasio gambar (Pannellum `haov`/`vaov`):
+ * ±2:1 = 360°×180° penuh; lebih lebar = strip 360° (mode panorama HP);
+ * lebih sempit = panorama sebagian dengan tinggi pandang ±90°.
+ */
+export function panoramaFov(v: Pick<TurVersi, "lebar" | "tinggi">): { haov: number; vaov: number } {
+  const ratio = v.lebar / v.tinggi;
+  if (ratio >= 1.9 && ratio <= 2.1) return { haov: 360, vaov: 180 };
+  if (ratio > 2.1) return { haov: 360, vaov: Math.max(30, Math.round(360 / ratio)) };
+  return { haov: Math.min(360, Math.round(ratio * 90)), vaov: 90 };
+}
+
+/** Versi yang ditampilkan per ruangan: pilihan pengguna, atau versi terbaru. */
+export function versiAktif(r: TurRuang, pilihan: Record<string, string>): TurVersi | undefined {
+  return r.versi.find((v) => v.id === pilihan[r.id]) ?? r.versi.at(-1);
+}
+
+/**
+ * Normalisasi tur: proyek lama tanpa `tur` → kosong; titik yang menunjuk ruangan yang sudah
+ * dihapus (atau ke dirinya sendiri) dibuang. Aman dipanggil berulang.
+ */
+export function withTur<T extends { tur?: { ruang: TurRuang[] } }>(
+  raw: T,
+): T & { tur: { ruang: TurRuang[] } } {
+  const ruang = raw.tur?.ruang ?? [];
+  const ids = new Set(ruang.map((r) => r.id));
+  return {
+    ...raw,
+    tur: {
+      ruang: ruang.map((r) => ({
+        ...r,
+        titik: r.titik.filter((t) => ids.has(t.keRuang) && t.keRuang !== r.id),
+      })),
+    },
+  };
+}
+
 export const clientProjectSchema = z
   .object({
     id: z.string().max(64).optional(),
@@ -253,6 +324,7 @@ export const clientProjectSchema = z
       )
       .max(200),
     galeri: z.array(galeriItemSchema).max(500),
+    tur: z.object({ ruang: z.array(turRuangSchema).max(40) }).default({ ruang: [] }),
     dokumen: z
       .array(
         z.object({
@@ -268,6 +340,18 @@ export const clientProjectSchema = z
   .superRefine((p, ctx) => {
     const [first] = bobotIssues(p.pekerjaan);
     if (first) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["pekerjaan"], message: first });
+    // Titik navigasi tur harus menunjuk ruangan lain yang ada (FR-W3).
+    const ids = new Set(p.tur.ruang.map((r) => r.id));
+    for (const r of p.tur.ruang) {
+      if (r.titik.some((t) => !ids.has(t.keRuang) || t.keRuang === r.id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["tur"],
+          message: `Tur 360°: pilih ruangan tujuan untuk semua titik navigasi di "${r.nama}".`,
+        });
+        break;
+      }
+    }
   });
 
 export type ClientProjectInput = z.input<typeof clientProjectSchema>;
@@ -285,12 +369,16 @@ export type PortalView = Omit<ClientProject, "waKlien" | "aktif" | "kode">;
 
 /** Semua id file privat yang dimiliki proyek (untuk cek izin unduh). */
 export function projectFileIds(
-  p: Pick<ClientProject, "laporan" | "dokumen"> & { galeri?: { id: string }[] },
+  p: Pick<ClientProject, "laporan" | "dokumen"> & {
+    galeri?: { id: string }[];
+    tur?: { ruang: { versi: { id: string }[] }[] };
+  },
 ): Set<string> {
   return new Set([
     ...p.laporan.flatMap((l) => l.foto),
     ...p.dokumen.map((d) => d.id),
     ...(p.galeri ?? []).map((g) => g.id),
+    ...(p.tur?.ruang ?? []).flatMap((r) => r.versi.map((v) => v.id)),
   ]);
 }
 
