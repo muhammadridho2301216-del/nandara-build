@@ -6,6 +6,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { LEAD_STATUSES, leadInputSchema, type Lead } from "./leads";
+import { ROLE_ACCESS, type AccessMap, type AdminMe } from "./roles";
 
 async function limiters() {
   const { RateLimiter } = await import("@/server/rate-limit");
@@ -61,23 +62,44 @@ export const submitLead = createServerFn({ method: "POST" })
 export type AdminState =
   | { status: "disabled" }
   | { status: "login" }
-  | { status: "ok"; storage: "appwrite" | "lokal"; leads: Lead[] };
+  | {
+      status: "ok";
+      storage: "appwrite" | "lokal";
+      leads: Lead[];
+      me: AdminMe;
+      access: AccessMap;
+      /** Login akun bersama lama masih terbuka (dorong pembuatan akun pribadi). */
+      legacyOpen: boolean;
+    };
 
 export const getAdminState = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminState> => {
-    const { adminEnabled, isAdmin } = await import("@/server/admin-auth");
+    const { adminEnabled, getCurrentAdmin } = await import("@/server/admin-auth");
     if (!adminEnabled()) return { status: "disabled" };
-    if (!(await isAdmin())) return { status: "login" };
+    const me = await getCurrentAdmin();
+    if (!me) return { status: "login" };
+    const access = ROLE_ACCESS[me.role];
     const { getLeadStore } = await import("@/server/leads-store");
+    const { env } = await import("@/server/env");
     const store = getLeadStore();
-    return { status: "ok", storage: store.kind, leads: await store.list() };
+    return {
+      status: "ok",
+      storage: store.kind,
+      // Data calon klien hanya dikirim ke peran yang berhak melihatnya.
+      leads: access.leads ? await store.list() : [],
+      me,
+      access,
+      legacyOpen: env.legacyLogin,
+    };
   },
 );
 
 export const adminLogin = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ password: z.string().max(200) }))
+  .inputValidator(
+    z.object({ username: z.string().max(64).optional(), password: z.string().max(200) }),
+  )
   .handler(async ({ data }): Promise<{ ok: true } | { ok: false; error: string }> => {
-    const { getAdminSession, passwordMatches } = await import("@/server/admin-auth");
+    const { loginAdmin } = await import("@/server/admin-auth");
     const { clientIp } = await import("@/server/rate-limit");
     const lim = await limiters();
     const ip = clientIp();
@@ -86,13 +108,12 @@ export const adminLogin = createServerFn({ method: "POST" })
     }
     // Jeda kecil memperlambat tebakan kata sandi.
     await new Promise((r) => setTimeout(r, 400));
-    if (!passwordMatches(data.password)) {
+    const res = await loginAdmin(data.username ?? "", data.password);
+    if (!res.ok) {
       lim.loginIp.record(ip);
       lim.loginGlobal.record("all");
-      return { ok: false, error: "Kata sandi salah." };
+      return res;
     }
-    const session = await getAdminSession();
-    await session.update({ admin: true });
     return { ok: true };
   });
 
@@ -112,8 +133,8 @@ export const adminUpdateLead = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }): Promise<Lead> => {
-    const { isAdmin } = await import("@/server/admin-auth");
-    if (!(await isAdmin())) throw new Error("Tidak diizinkan");
+    const { requireAccess } = await import("@/server/admin-auth");
+    await requireAccess("leads", "ubah");
     const { getLeadStore } = await import("@/server/leads-store");
     const patch: { status?: Lead["status"]; adminNote?: string } = {};
     if (data.status) patch.status = data.status;

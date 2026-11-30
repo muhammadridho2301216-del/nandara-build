@@ -152,7 +152,7 @@ Tidak ada lagi ketergantungan pada Lovable (config Vite Lovable, error reporting
 
 | URL       | Isi                                             |
 | --------- | ----------------------------------------------- |
-| `/admin`  | Dashboard admin (login sandi)                   |
+| `/admin`  | Dashboard admin (multi-akun per jabatan, §6.8)  |
 | `/pantau` | Portal klien (kode akses + 4 digit terakhir WA) |
 
 ### Endpoint server
@@ -190,6 +190,10 @@ Tab:
 | **Testimoni**       | CRUD testimoni                                                                                                                                                                                               |
 | **Artikel**         | CRUD artikel, pratinjau, jadwal terbit, sampul                                                                                                                                                               |
 | **Harga & termin**  | Harga acuan per m² (per jenis × kualitas), tambah jenis pekerjaan, skema termin (total 100%)                                                                                                                 |
+
+| **Akun** | Kelola akun admin per jabatan: buat, ubah peran, nonaktifkan, reset sandi (lihat 6.8) |
+
+Tab yang tampil mengikuti jabatan yang masuk (6.8).
 
 Foto dikompres **di browser** (WebP, maks 2000 px) sebelum diunggah (`components/admin/upload.ts`).
 
@@ -229,6 +233,29 @@ Foto dikompres **di browser** (WebP, maks 2000 px) sebelum diunggah (`components
 
 ---
 
+### 6.8 Multi-akun admin & peran jabatan (FR-A11)
+
+- Matriks akses ada di **`src/lib/roles.ts`** (`ROLE_ACCESS`), diturunkan dari PRD v1.2 Bagian 19.3. Tingkat akses per tab: `lihat`, `termin` (khusus Proyek berjalan), `ubah`.
+
+| Jabatan             | Tab & akses                                                                    |
+| ------------------- | ------------------------------------------------------------------------------ |
+| Owner               | Semua tab, **lihat saja**                                                      |
+| Direktur            | Lihat calon klien, testimoni, artikel; ubah proyek berjalan, portofolio, harga |
+| Keuangan            | Proyek berjalan (**hanya termin**), harga & termin (lihat)                     |
+| Project Manager     | Proyek berjalan (ubah)                                                         |
+| Marketing           | Calon klien (ubah); portofolio, testimoni, harga (lihat)                       |
+| Sosial Media/Konten | Portofolio, testimoni, artikel (ubah)                                          |
+| Admin website       | Portofolio, testimoni, artikel, harga (ubah) + **Akun**                        |
+| Akun bersama (lama) | Semua tab (ubah) — login `ADMIN_PASSWORD` tanpa nama pengguna, untuk migrasi   |
+
+- **Server yang menegakkan**: setiap server function/route memanggil `requireAccess(tab, tingkat)` / `hasAnyAccess(...)` (`src/server/admin-auth.ts`). UI hanya menyembunyikan tab & menonaktifkan isian.
+- Kata sandi disimpan sebagai **hash scrypt** (`src/server/password.ts`), minimal 12 karakter.
+- Peran & status aktif dibaca ulang dari database tiap request: menonaktifkan akun / mengubah peran langsung berlaku. Reset sandi & nonaktifkan menaikkan `sessionVersion` → sesi lama akun itu berakhir.
+- **Migrasi**: masuk dengan sandi lama (nama pengguna dikosongkan) → tab _Akun_ → buat akun per anggota tim (minimal satu Admin website) → set `ADMIN_LEGACY_LOGIN=false`. Cookie sesi lama (`admin: true`) diperlakukan sebagai akun bersama.
+- Pengaman: akun tidak bisa mengubah peran/status dirinya sendiri; bila login bersama ditutup, Admin website aktif terakhir tidak bisa dinonaktifkan/diturunkan. Nama pengguna `admin` dicadangkan.
+
+---
+
 ## 7. Data & penyimpanan
 
 Pilihan backend otomatis di runtime:
@@ -248,6 +275,7 @@ Database `nandara` (semua tabel **tanpa izin publik**, hanya diakses server via 
 | `articles`        | slug, title, kategori, ringkasan, isi (text), cover, tanggal, published, urutan                                          |                                |
 | `settings`        | value (text JSON)                                                                                                        | row id = kunci, mis. `pricing` |
 | `client_projects` | kode (unik), data (text JSON seluruh proyek)                                                                             | portal klien                   |
+| `admin_users`     | username (unik), nama, role (enum 7 jabatan), passwordHash (scrypt), aktif, sessionVersion                               | akun admin (FR-A11)            |
 
 Bucket Storage (privat; disajikan lewat server):
 
@@ -268,18 +296,19 @@ API key butuh scope: `databases`, `tables`, `columns`, `indexes`, `rows`, `bucke
 
 Lengkap dengan komentar di [`.env.example`](./.env.example).
 
-| Variabel                                                       | Wajib                 | Keterangan                                                                                                            |
-| -------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `ADMIN_PASSWORD`                                               | ✅ untuk admin/portal | Minimal **12** karakter                                                                                               |
-| `SESSION_SECRET`                                               | ✅ untuk admin/portal | Minimal **32 karakter acak** (`openssl rand -hex 32`). **Tanpa ini admin & portal nonaktif** (lihat §11)              |
-| `SITE_URL`                                                     | disarankan            | Domain final; dipakai sitemap/robots                                                                                  |
-| `VITE_SITE_URL`                                                | disarankan (build)    | Domain final untuk URL absolut og:image. Dibaca **saat build**                                                        |
-| `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY` | ✅ produksi           | Tanpa ini memakai file lokal                                                                                          |
-| `APPWRITE_*_TABLE_ID`, `APPWRITE_*_BUCKET_ID`                  | tidak                 | Default: `nandara`, `leads`, `projects`, `testimonials`, `articles`, `settings`, `client_projects`, `media`, `portal` |
-| `COOKIE_SECURE`                                                | tidak                 | Default `true`. Set `false` hanya untuk http non-localhost                                                            |
-| `DATA_DIR`                                                     | tidak                 | Folder fallback lokal (default `.data`)                                                                               |
-| `VITE_GA_ID`, `VITE_PLAUSIBLE_DOMAIN`                          | tidak                 | Analytics (build time)                                                                                                |
-| `PORT`, `HOST`                                                 | tidak                 | Server Node (default 3000)                                                                                            |
+| Variabel                                                       | Wajib                 | Keterangan                                                                                                                           |
+| -------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ADMIN_PASSWORD`                                               | ✅ untuk admin/portal | Minimal **12** karakter. Sandi akun bersama lama (masuk tanpa nama pengguna)                                                         |
+| `ADMIN_LEGACY_LOGIN`                                           | tidak                 | `false` = tutup login akun bersama setelah semua punya akun pribadi (default terbuka)                                                |
+| `SESSION_SECRET`                                               | ✅ untuk admin/portal | Minimal **32 karakter acak** (`openssl rand -hex 32`). **Tanpa ini admin & portal nonaktif** (lihat §11)                             |
+| `SITE_URL`                                                     | disarankan            | Domain final; dipakai sitemap/robots                                                                                                 |
+| `VITE_SITE_URL`                                                | disarankan (build)    | Domain final untuk URL absolut og:image. Dibaca **saat build**                                                                       |
+| `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY` | ✅ produksi           | Tanpa ini memakai file lokal                                                                                                         |
+| `APPWRITE_*_TABLE_ID`, `APPWRITE_*_BUCKET_ID`                  | tidak                 | Default: `nandara`, `leads`, `projects`, `testimonials`, `articles`, `settings`, `client_projects`, `admin_users`, `media`, `portal` |
+| `COOKIE_SECURE`                                                | tidak                 | Default `true`. Set `false` hanya untuk http non-localhost                                                                           |
+| `DATA_DIR`                                                     | tidak                 | Folder fallback lokal (default `.data`)                                                                                              |
+| `VITE_GA_ID`, `VITE_PLAUSIBLE_DOMAIN`                          | tidak                 | Analytics (build time)                                                                                                               |
+| `PORT`, `HOST`                                                 | tidak                 | Server Node (default 3000)                                                                                                           |
 
 ---
 
@@ -336,13 +365,13 @@ Review keamanan independen sudah dilakukan; temuan sudah diperbaiki & diuji.
 
 - **Sesi**: cookie terenkripsi h3 (`nb_admin` 12 jam, `nb_portal` 30 hari), `httpOnly`, `sameSite=lax`, `secure`.
   ⚠️ h3 v2 (dipakai TanStack Start) menyegel cookie dengan **PBKDF2 1 iterasi** → kunci **harus** acak berentropi tinggi. Karena itu `SESSION_SECRET` ≥ 32 karakter **wajib**; tidak ada lagi turunan dari sandi.
-- **Otorisasi**: setiap server function & route admin memanggil `isAdmin()`. Portal hanya membuka proyek di sesi klien yang `aktif`.
+- **Otorisasi**: setiap server function & route admin memanggil `requireAccess()` / `hasAnyAccess()` sesuai matriks jabatan (§6.8). Portal hanya membuka proyek di sesi klien yang `aktif`.
 - **CSRF**: server functions dilindungi middleware CSRF TanStack (`src/start.ts`); route upload memeriksa `Origin` = host.
 - **Upload**: tipe & **tanda tangan file** (magic bytes) diperiksa; PDF hanya untuk scope privat; batas ukuran.
 - **XSS**: tidak ada `dangerouslySetInnerHTML`; artikel via `RichText` (hanya URL http(s)/path internal jadi tautan).
 - **CSV**: nilai berawalan `= + - @ \t \r` dinetralkan.
 - **Rate limit** (`src/server/rate-limit.ts`): IP diambil dari **hop terakhir** `X-Forwarded-For` (yang ditambahkan proxy). Bila hosting tidak memakai proxy yang menambahkan header ini, sesuaikan `clientIp()`.
-- **Batas yang diketahui** (belum dikerjakan): sesi stateless — logout tidak membatalkan cookie yang sudah dicuri sampai kedaluwarsa; pembatas laju di memori proses (hilang saat restart, tidak dibagi antar instance); tidak ada batas ukuran body di level aplikasi untuk request anonim (atur di proxy/hosting).
+- **Batas yang diketahui** (belum dikerjakan): sesi akun bersama lama stateless — logout tidak membatalkan cookie yang sudah dicuri sampai kedaluwarsa (akun pribadi bisa dicabut lewat nonaktif/reset sandi); pembatas laju di memori proses (hilang saat restart, tidak dibagi antar instance); tidak ada batas ukuran body di level aplikasi untuk request anonim (atur di proxy/hosting).
 
 ---
 
@@ -437,7 +466,7 @@ Gunakan pengelola proses (systemd/pm2) agar server hidup terus. Jangan pakai mod
 
 - Tombol **hapus lead** di admin (saat ini hanya bisa diberi status _Batal_).
 - Halaman per kota (`/area/:kota`) & per jenis pekerjaan untuk SEO lokal (data dari admin), plus JSON-LD `LocalBusiness` lengkap (alamat, jam) setelah data tersedia.
-- Sesi admin yang bisa dicabut (simpan versi sesi di server).
+- Log aktivitas admin (bagian kedua FR-A11) & ganti sandi sendiri oleh pemilik akun. (Multi-akun & peran: selesai, §6.8.)
 - Rate limit yang persisten/terbagi (mis. di Appwrite/Redis) bila memakai banyak instance.
 - OTP WhatsApp untuk portal bila ada WhatsApp Business API.
 - Notifikasi email (butuh SMTP).

@@ -12,13 +12,14 @@ export const Route = createFileRoute("/api/portal/file/$id")({
         if (!/^[A-Za-z0-9._-]{1,64}$/.test(id))
           return new Response("Tidak ditemukan", { status: 404 });
 
-        const { isAdmin, getPortalSession, adminEnabled } = await import("@/server/admin-auth");
+        const { hasAnyAccess, getPortalSession, adminEnabled } =
+          await import("@/server/admin-auth");
         if (!adminEnabled()) return new Response("Tidak ditemukan", { status: 404 });
         const { getClientProjectStore } = await import("@/server/portal-store");
         const { projectFileIds } = await import("@/lib/portal-types");
 
         let docName: string | undefined;
-        if (!(await isAdmin())) {
+        if (!(await hasAnyAccess(["proyek", "lihat"]))) {
           const projectId = (await getPortalSession()).data.projectId;
           const project = projectId ? await getClientProjectStore().get(projectId) : undefined;
           if (!project || !project.aktif || !projectFileIds(project).has(id)) {

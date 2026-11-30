@@ -2,6 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Download, Loader2, LogOut, Search } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { AccountsAdmin } from "@/components/admin/accounts-admin";
 import { ArticlesAdmin } from "@/components/admin/articles-admin";
 import { ClientProjectsAdmin } from "@/components/admin/client-projects-admin";
 import { PricingAdmin } from "@/components/admin/pricing-admin";
@@ -17,7 +18,17 @@ import type { Article } from "@/lib/content-types";
 import type { PricingSettings } from "@/lib/pricing";
 import type { ClientProject } from "@/lib/portal-types";
 import { adminListClientProjects } from "@/lib/portal.functions";
+import { adminListUsers } from "@/lib/accounts.functions";
 import { adminLogin, adminLogout, adminUpdateLead, getAdminState } from "@/lib/leads.functions";
+import {
+  ROLE_LABEL,
+  TAB_LABEL,
+  visibleTabs,
+  type AccessMap,
+  type AdminMe,
+  type AdminTab,
+  type AdminUser,
+} from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
@@ -37,39 +48,68 @@ function AdminPage() {
           <Link to="/" aria-label="Ke website">
             <Wordmark />
           </Link>
-          {state.status === "ok" && <LogoutButton />}
+          {state.status === "ok" && (
+            <div className="flex items-center gap-3">
+              <p className="hidden text-right text-sm leading-tight sm:block">
+                <span className="block text-arang">{state.me.nama}</span>
+                <span className="font-mono text-xs text-abu">{ROLE_LABEL[state.me.role]}</span>
+              </p>
+              <LogoutButton />
+            </div>
+          )}
         </div>
       </header>
       <main className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8">
         {state.status === "disabled" && <Disabled />}
         {state.status === "login" && <Login />}
-        {state.status === "ok" && <AdminTabs leads={state.leads} storage={state.storage} />}
+        {state.status === "ok" && (
+          <AdminTabs
+            leads={state.leads}
+            storage={state.storage}
+            me={state.me}
+            access={state.access}
+          />
+        )}
       </main>
     </div>
   );
 }
 
-type Tab = "leads" | "proyek" | "portofolio" | "testimoni" | "artikel" | "harga";
-const TABS: { id: Tab; label: string }[] = [
-  { id: "leads", label: "Calon klien" },
-  { id: "proyek", label: "Proyek berjalan" },
-  { id: "portofolio", label: "Portofolio" },
-  { id: "testimoni", label: "Testimoni" },
-  { id: "artikel", label: "Artikel" },
-  { id: "harga", label: "Harga & termin" },
-];
+type Tab = AdminTab;
+
+/** Tab yang hanya boleh dilihat: semua isian & tombol dinonaktifkan (server tetap menolak). */
+function ReadOnly({ on, children }: { on: boolean; children: React.ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <>
+      <p className="mb-6 rounded-md bg-pasir p-4 text-sm text-beton">
+        Mode lihat saja. Jabatan Anda tidak dapat mengubah data di tab ini.
+      </p>
+      <fieldset disabled className="min-w-0">
+        {children}
+      </fieldset>
+    </>
+  );
+}
 
 function AdminTabs({
   leads: initialLeads,
   storage,
+  me,
+  access,
 }: {
   leads: Lead[];
   storage: "appwrite" | "lokal";
+  me: AdminMe;
+  access: AccessMap;
 }) {
+  const TABS = visibleTabs(me.role).map((id) => ({ id, label: TAB_LABEL[id] }));
+  const ro = (t: Tab) => access[t] === "lihat";
   // Dipegang di sini agar badge "baru" di tab ikut berubah saat status lead diubah.
   const [leads, setLeads] = useState(initialLeads);
   const newLeads = leads.filter((l) => l.status === "baru").length;
-  const [tab, setTab] = useState<Tab>("leads");
+  const [tab, setTab] = useState<Tab>(TABS[0]?.id ?? "leads");
+  const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [content, setContent] = useState<{
     projects: Project[];
     testimonials: Testimonial[];
@@ -78,6 +118,13 @@ function AdminTabs({
   const [pricing, setPricing] = useState<PricingSettings | null>(null);
   const [clientProjects, setClientProjects] = useState<ClientProject[] | null>(null);
   const [articles, setArticles] = useState<Article[] | null>(null);
+
+  useEffect(() => {
+    if (tab !== "akun" || users) return;
+    adminListUsers()
+      .then(setUsers)
+      .catch(() => setLoadError("Gagal memuat akun."));
+  }, [tab, users]);
 
   useEffect(() => {
     if (tab !== "artikel" || articles) return;
@@ -101,8 +148,8 @@ function AdminTabs({
   }, [tab, pricing]);
 
   useEffect(() => {
-    if (tab === "leads" || tab === "harga" || tab === "proyek" || tab === "artikel" || content)
-      return;
+    if (tab !== "portofolio" && tab !== "testimoni") return;
+    if (content) return;
     adminListContent()
       .then(setContent)
       .catch(() => setLoadError("Gagal memuat konten."));
@@ -110,6 +157,13 @@ function AdminTabs({
 
   return (
     <div>
+      {me.role === "akun_lama" && (
+        <p className="mb-6 rounded-md bg-emas/15 p-4 text-sm text-beton">
+          Anda masuk dengan <strong>akun bersama lama</strong>. Buat akun pribadi untuk setiap
+          anggota tim di tab <strong>Akun</strong>, lalu tutup login bersama dengan{" "}
+          <code className="font-mono">ADMIN_LEGACY_LOGIN=false</code>.
+        </p>
+      )}
       <div
         role="tablist"
         aria-label="Menu admin"
@@ -141,10 +195,26 @@ function AdminTabs({
           </button>
         ))}
       </div>
-      {tab === "leads" && <Dashboard leads={leads} setLeads={setLeads} storage={storage} />}
+      {tab === "leads" && (
+        <Dashboard leads={leads} setLeads={setLeads} storage={storage} readOnly={ro("leads")} />
+      )}
+      {tab === "akun" &&
+        (users ? (
+          <AccountsAdmin items={users} onChange={setUsers} meId={me.id} readOnly={ro("akun")} />
+        ) : loadError ? (
+          <p className="text-danger">{loadError}</p>
+        ) : (
+          <p className="flex items-center gap-2 text-abu">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memuat…
+          </p>
+        ))}
       {tab === "proyek" &&
         (clientProjects ? (
-          <ClientProjectsAdmin items={clientProjects} onChange={setClientProjects} />
+          <ClientProjectsAdmin
+            items={clientProjects}
+            onChange={setClientProjects}
+            access={access.proyek ?? "lihat"}
+          />
         ) : (
           <p className="flex items-center gap-2 text-abu">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memuat…
@@ -152,7 +222,9 @@ function AdminTabs({
         ))}
       {tab === "artikel" &&
         (articles ? (
-          <ArticlesAdmin items={articles} onChange={setArticles} />
+          <ReadOnly on={ro("artikel")}>
+            <ArticlesAdmin items={articles} onChange={setArticles} />
+          </ReadOnly>
         ) : (
           <p className="flex items-center gap-2 text-abu">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memuat…
@@ -160,16 +232,15 @@ function AdminTabs({
         ))}
       {tab === "harga" &&
         (pricing ? (
-          <PricingAdmin initial={pricing} />
+          <ReadOnly on={ro("harga")}>
+            <PricingAdmin initial={pricing} />
+          </ReadOnly>
         ) : (
           <p className="flex items-center gap-2 text-abu">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memuat…
           </p>
         ))}
-      {tab !== "leads" &&
-        tab !== "harga" &&
-        tab !== "proyek" &&
-        tab !== "artikel" &&
+      {(tab === "portofolio" || tab === "testimoni") &&
         (loadError ? (
           <p className="text-danger">{loadError}</p>
         ) : !content ? (
@@ -177,15 +248,19 @@ function AdminTabs({
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memuat…
           </p>
         ) : tab === "portofolio" ? (
-          <ProjectsAdmin
-            projects={content.projects}
-            onChange={(projects) => setContent({ ...content, projects })}
-          />
+          <ReadOnly on={ro("portofolio")}>
+            <ProjectsAdmin
+              projects={content.projects}
+              onChange={(projects) => setContent({ ...content, projects })}
+            />
+          </ReadOnly>
         ) : (
-          <TestimonialsAdmin
-            items={content.testimonials}
-            onChange={(testimonials) => setContent({ ...content, testimonials })}
-          />
+          <ReadOnly on={ro("testimoni")}>
+            <TestimonialsAdmin
+              items={content.testimonials}
+              onChange={(testimonials) => setContent({ ...content, testimonials })}
+            />
+          </ReadOnly>
         ))}
     </div>
   );
@@ -215,8 +290,10 @@ function Login() {
     e.preventDefault();
     setBusy(true);
     setError("");
-    const password = String(new FormData(e.currentTarget).get("password") ?? "");
-    const res = await adminLogin({ data: { password } });
+    const fd = new FormData(e.currentTarget);
+    const username = String(fd.get("username") ?? "");
+    const password = String(fd.get("password") ?? "");
+    const res = await adminLogin({ data: { username, password } });
     setBusy(false);
     if (res.ok) await router.invalidate();
     else setError(res.error);
@@ -225,7 +302,18 @@ function Login() {
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-sm rounded-xl bg-white p-8">
       <h1 className="text-2xl font-normal text-arang">Masuk admin</h1>
-      <label htmlFor="admin-password" className="mt-6 block text-sm font-medium text-arang">
+      <label htmlFor="admin-username" className="mt-6 block text-sm font-medium text-arang">
+        Nama pengguna
+      </label>
+      <input
+        id="admin-username"
+        name="username"
+        autoComplete="username"
+        autoCapitalize="none"
+        className="mt-2 h-12 w-full rounded-md border border-batu px-4 font-mono text-base"
+      />
+      <p className="mt-1 text-xs text-abu">Akun bersama lama: kosongkan nama pengguna.</p>
+      <label htmlFor="admin-password" className="mt-5 block text-sm font-medium text-arang">
         Kata sandi
       </label>
       <input
@@ -293,10 +381,12 @@ function Dashboard({
   leads,
   setLeads,
   storage,
+  readOnly,
 }: {
   leads: Lead[];
   setLeads: React.Dispatch<React.SetStateAction<Lead[]>>;
   storage: "appwrite" | "lokal";
+  readOnly: boolean;
 }) {
   const [filter, setFilter] = useState<LeadStatus | "semua">("semua");
   const [q, setQ] = useState("");
@@ -393,7 +483,7 @@ function Dashboard({
       ) : (
         <ul className="mt-6 space-y-3">
           {shown.map((l) => (
-            <LeadRow key={l.id} lead={l} onUpdate={update} />
+            <LeadRow key={l.id} lead={l} onUpdate={update} readOnly={readOnly} />
           ))}
         </ul>
       )}
@@ -404,9 +494,11 @@ function Dashboard({
 function LeadRow({
   lead,
   onUpdate,
+  readOnly,
 }: {
   lead: Lead;
   onUpdate: (id: string, patch: { status?: LeadStatus; adminNote?: string }) => Promise<void>;
+  readOnly: boolean;
 }) {
   const [note, setNote] = useState(lead.adminNote);
   const [saving, setSaving] = useState(false);
@@ -459,6 +551,7 @@ function LeadRow({
           id={`note-${lead.id}`}
           value={note}
           onChange={(e) => setNote(e.target.value)}
+          readOnly={readOnly}
           rows={2}
           className="mt-1 w-full rounded-md border border-batu px-3 py-2 text-sm"
         />
@@ -484,6 +577,7 @@ function LeadRow({
         <select
           id={`status-${lead.id}`}
           value={lead.status}
+          disabled={readOnly}
           onChange={(e) => onUpdate(lead.id, { status: e.target.value as LeadStatus })}
           className={cn(
             "h-10 rounded-full border-0 px-4 text-sm font-medium",

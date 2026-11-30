@@ -12,8 +12,10 @@ export const Route = createFileRoute("/api/leads.csv")({
   server: {
     handlers: {
       GET: async () => {
-        const { isAdmin } = await import("@/server/admin-auth");
-        if (!(await isAdmin())) return new Response("Tidak diizinkan", { status: 401 });
+        const { getCurrentAdmin, hasAnyAccess } = await import("@/server/admin-auth");
+        if (!(await getCurrentAdmin())) return new Response("Tidak diizinkan", { status: 401 });
+        if (!(await hasAnyAccess(["leads", "lihat"])))
+          return new Response("Tidak diizinkan", { status: 403 });
         const { getLeadStore } = await import("@/server/leads-store");
         const leads = await getLeadStore().list();
         const header = [
