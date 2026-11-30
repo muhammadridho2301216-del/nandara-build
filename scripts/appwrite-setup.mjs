@@ -170,6 +170,36 @@ await step("index kode akses", () =>
   db.createIndex(databaseId, clientTable, "idx_kode", TablesDBIndexType.Unique, ["kode"]),
 );
 
+/* ── Akun admin & peran jabatan (FR-A11) ── */
+const usersTable = process.env.APPWRITE_ADMIN_USERS_TABLE_ID ?? "admin_users";
+await step(`tabel "${usersTable}"`, () =>
+  db.createTable(databaseId, usersTable, "Akun admin", [], false, true),
+);
+{
+  const c = col(usersTable);
+  await c.str("username", 32, true);
+  await c.str("nama", 100, true);
+  await step(`${usersTable}.role`, () =>
+    db.createEnumColumn(
+      databaseId,
+      usersTable,
+      "role",
+      ["owner", "direktur", "keuangan", "pm", "marketing", "konten", "admin_web"],
+      true,
+    ),
+  );
+  // Hash scrypt (bukan kata sandi asli).
+  await c.str("passwordHash", 255, true);
+  await c.bool("aktif");
+  await step(`${usersTable}.sessionVersion`, () =>
+    db.createIntegerColumn(databaseId, usersTable, "sessionVersion", false, 0, 2_000_000_000, 0),
+  );
+  await new Promise((r) => setTimeout(r, 3000));
+  await step("index username", () =>
+    db.createIndex(databaseId, usersTable, "idx_username", TablesDBIndexType.Unique, ["username"]),
+  );
+}
+
 /* ── Bucket privat portal (foto progres & dokumen klien) ── */
 const portalBucket = process.env.APPWRITE_PORTAL_BUCKET_ID ?? "portal";
 await step(`bucket "${portalBucket}"`, () =>
@@ -203,6 +233,7 @@ for (const [k, v] of [
   ["APPWRITE_SETTINGS_TABLE_ID", settingsTable],
   ["APPWRITE_ARTICLES_TABLE_ID", articlesTable],
   ["APPWRITE_CLIENT_PROJECTS_TABLE_ID", clientTable],
+  ["APPWRITE_ADMIN_USERS_TABLE_ID", usersTable],
   ["APPWRITE_MEDIA_BUCKET_ID", bucketId],
   ["APPWRITE_PORTAL_BUCKET_ID", portalBucket],
 ]) {

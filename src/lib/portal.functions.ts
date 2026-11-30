@@ -11,10 +11,11 @@ import {
   type ClientProject,
   type PortalView,
 } from "./portal-types";
+import { can, type Access } from "./roles";
 
-async function requireAdmin() {
-  const { isAdmin } = await import("@/server/admin-auth");
-  if (!(await isAdmin())) throw new Error("Tidak diizinkan");
+async function requireAccess(need: Access) {
+  const { requireAccess } = await import("@/server/admin-auth");
+  return requireAccess("proyek", need);
 }
 
 async function store() {
@@ -92,7 +93,7 @@ export const portalLogout = createServerFn({ method: "POST" }).handler(async () 
 
 export const adminListClientProjects = createServerFn({ method: "GET" }).handler(
   async (): Promise<ClientProject[]> => {
-    await requireAdmin();
+    await requireAccess("lihat");
     return (await store()).list();
   },
 );
@@ -100,14 +101,20 @@ export const adminListClientProjects = createServerFn({ method: "GET" }).handler
 export const adminSaveClientProject = createServerFn({ method: "POST" })
   .inputValidator(clientProjectSchema)
   .handler(async ({ data }): Promise<ClientProject> => {
-    await requireAdmin();
-    return (await store()).save(data);
+    const me = await requireAccess("termin");
+    const s = await store();
+    if (can(me.role, "proyek", "ubah")) return s.save(data);
+    // Peran Keuangan: hanya bagian termin & pembayaran proyek yang sudah ada yang disimpan.
+    const existing = data.id ? await s.get(data.id) : undefined;
+    if (!existing) throw new Error("Tidak diizinkan");
+    const { id: _id, kode: _kode, createdAt: _c, updatedAt: _u, ...rest } = existing;
+    return s.save({ ...rest, id: existing.id, termin: data.termin });
   });
 
 export const adminDeleteClientProject = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAccess("ubah");
     const s = await store();
     const project = await s.get(data.id);
     await s.remove(data.id);
@@ -123,7 +130,7 @@ export const adminDeleteClientProject = createServerFn({ method: "POST" })
 export const adminDeletePrivateFile = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/) }))
   .handler(async ({ data }) => {
-    await requireAdmin();
+    await requireAccess("ubah");
     const { getContentStores } = await import("@/server/content-store");
     await getContentStores().privateMedia.remove(data.id);
     return { ok: true };
@@ -132,6 +139,6 @@ export const adminDeletePrivateFile = createServerFn({ method: "POST" })
 export const adminRegenerateKode = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data }): Promise<ClientProject> => {
-    await requireAdmin();
+    await requireAccess("ubah");
     return (await store()).regenerateKode(data.id);
   });

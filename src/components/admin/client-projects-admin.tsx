@@ -34,6 +34,7 @@ import {
   type ClientProject,
   type ClientProjectInput,
 } from "@/lib/portal-types";
+import type { Access } from "@/lib/roles";
 import { formatRupiah } from "@/lib/utils";
 
 import { Btn, Field, inputCls } from "./ui";
@@ -81,10 +82,14 @@ function accessMessage(p: ClientProject) {
 export function ClientProjectsAdmin({
   items,
   onChange,
+  access = "ubah",
 }: {
   items: ClientProject[];
   onChange: (items: ClientProject[]) => void;
+  /** lihat = baca saja; termin = hanya bagian termin (Keuangan); ubah = penuh. */
+  access?: Access;
 }) {
+  const full = access === "ubah";
   const [editing, setEditing] = useState<ClientProjectInput | null>(null);
   const [copied, setCopied] = useState("");
 
@@ -92,6 +97,7 @@ export function ClientProjectsAdmin({
     return (
       <Editor
         initial={editing}
+        access={access}
         onCancel={() => setEditing(null)}
         onSaved={(saved) => {
           const exists = items.some((p) => p.id === saved.id);
@@ -108,10 +114,12 @@ export function ClientProjectsAdmin({
         <p className="text-sm text-abu">
           {items.length} proyek · klien memantau lewat <span className="font-mono">/pantau</span>
         </p>
-        <Btn onClick={() => setEditing({ ...EMPTY, mulai: today() })}>
-          <Plus className="h-4 w-4" aria-hidden />
-          Proyek berjalan baru
-        </Btn>
+        {full && (
+          <Btn onClick={() => setEditing({ ...EMPTY, mulai: today() })}>
+            <Plus className="h-4 w-4" aria-hidden />
+            Proyek berjalan baru
+          </Btn>
+        )}
       </div>
 
       {items.length === 0 ? (
@@ -138,48 +146,53 @@ export function ClientProjectsAdmin({
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-pasir px-3 py-2 font-mono text-sm tracking-wider text-arang">
-                    {p.kode}
-                  </span>
-                  <Btn
-                    variant="ghost"
-                    aria-label={`Ganti kode akses ${p.judul}`}
-                    title="Ganti kode akses (kode lama tidak berlaku lagi)"
-                    onClick={async () => {
-                      if (!confirm("Buat kode akses baru? Kode lama langsung tidak berlaku."))
-                        return;
-                      const updated = await adminRegenerateKode({ data: { id: p.id } });
-                      onChange(items.map((x) => (x.id === updated.id ? updated : x)));
-                    }}
-                  >
-                    <KeyRound className="h-4 w-4" aria-hidden />
-                  </Btn>
-                  <Btn
-                    variant="ghost"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(accessMessage(p));
-                      setCopied(p.id);
-                      setTimeout(() => setCopied(""), 2000);
-                    }}
-                  >
-                    <Copy className="h-4 w-4" aria-hidden />
-                    {copied === p.id ? "Tersalin" : "Salin akses"}
-                  </Btn>
-                  <a
-                    href={`https://wa.me/${toIntlPhone(p.waKlien)}?text=${encodeURIComponent(accessMessage(p))}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-md bg-pasir px-4 text-sm font-medium text-arang hover:bg-batu"
-                  >
-                    <WhatsAppIcon className="h-4 w-4 text-whatsapp" />
-                    Kirim akses
-                  </a>
+                  {full && (
+                    <>
+                      <span className="rounded-md bg-pasir px-3 py-2 font-mono text-sm tracking-wider text-arang">
+                        {p.kode}
+                      </span>
+                      <Btn
+                        variant="ghost"
+                        aria-label={`Ganti kode akses ${p.judul}`}
+                        title="Ganti kode akses (kode lama tidak berlaku lagi)"
+                        onClick={async () => {
+                          if (!confirm("Buat kode akses baru? Kode lama langsung tidak berlaku."))
+                            return;
+                          const updated = await adminRegenerateKode({ data: { id: p.id } });
+                          onChange(items.map((x) => (x.id === updated.id ? updated : x)));
+                        }}
+                      >
+                        <KeyRound className="h-4 w-4" aria-hidden />
+                      </Btn>
+                      <Btn
+                        variant="ghost"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(accessMessage(p));
+                          setCopied(p.id);
+                          setTimeout(() => setCopied(""), 2000);
+                        }}
+                      >
+                        <Copy className="h-4 w-4" aria-hidden />
+                        {copied === p.id ? "Tersalin" : "Salin akses"}
+                      </Btn>
+                      <a
+                        href={`https://wa.me/${toIntlPhone(p.waKlien)}?text=${encodeURIComponent(accessMessage(p))}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-md bg-pasir px-4 text-sm font-medium text-arang hover:bg-batu"
+                      >
+                        <WhatsAppIcon className="h-4 w-4 text-whatsapp" />
+                        Kirim akses
+                      </a>
+                    </>
+                  )}
                   <Btn variant="ghost" onClick={() => setEditing({ ...p })}>
                     <Pencil className="h-4 w-4" aria-hidden />
-                    Ubah
+                    {full ? "Ubah" : access === "termin" ? "Ubah termin" : "Lihat"}
                   </Btn>
                   <Btn
                     variant="danger"
+                    hidden={!full}
                     aria-label={`Hapus ${p.judul}`}
                     onClick={async () => {
                       if (!confirm(`Hapus proyek "${p.judul}" beserta foto & dokumennya?`)) return;
@@ -203,31 +216,39 @@ function Section({
   title,
   children,
   action,
+  disabled = false,
 }: {
   title: string;
   children: React.ReactNode;
   action?: React.ReactNode;
+  disabled?: boolean;
 }) {
   return (
     <section className="border-t border-batu pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-lg text-arang">{title}</h3>
-        {action}
-      </div>
-      <div className="mt-4">{children}</div>
+      <fieldset disabled={disabled} className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-lg text-arang">{title}</h3>
+          {action}
+        </div>
+        <div className="mt-4">{children}</div>
+      </fieldset>
     </section>
   );
 }
 
 function Editor({
   initial,
+  access,
   onCancel,
   onSaved,
 }: {
   initial: ClientProjectInput;
+  access: Access;
   onCancel: () => void;
   onSaved: (p: ClientProject) => void;
 }) {
+  const locked = access !== "ubah";
+  const readOnly = access === "lihat";
   const [f, setF] = useState<ClientProjectInput>(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -338,7 +359,13 @@ function Editor({
     <div className="rounded-xl bg-white p-5 sm:p-8">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-2xl font-normal text-arang">
-          {initial.id ? "Ubah proyek berjalan" : "Proyek berjalan baru"}
+          {readOnly
+            ? "Detail proyek berjalan"
+            : access === "termin"
+              ? "Ubah termin pembayaran"
+              : initial.id
+                ? "Ubah proyek berjalan"
+                : "Proyek berjalan baru"}
         </h2>
         <button
           type="button"
@@ -351,7 +378,7 @@ function Editor({
       </div>
 
       <div className="mt-6 space-y-8">
-        <div className="grid gap-5 md:grid-cols-2">
+        <fieldset disabled={locked} className="grid min-w-0 gap-5 md:grid-cols-2">
           <Field label="Judul proyek" className="md:col-span-2">
             <input
               className={inputCls}
@@ -434,9 +461,10 @@ function Editor({
               className="w-full accent-[var(--color-emas-ink)]"
             />
           </Field>
-        </div>
+        </fieldset>
 
         <Section
+          disabled={locked}
           title="Tahapan pekerjaan"
           action={
             f.tahapan.length === 0 && (
@@ -526,6 +554,7 @@ function Editor({
         </Section>
 
         <Section
+          disabled={readOnly}
           title="Termin pembayaran"
           action={
             <Btn variant="ghost" onClick={fillTermin}>
@@ -635,6 +664,7 @@ function Editor({
         </Section>
 
         <Section
+          disabled={locked}
           title="Laporan progres"
           action={
             <Btn
@@ -764,6 +794,7 @@ function Editor({
         </Section>
 
         <Section
+          disabled={locked}
           title="Dokumen"
           action={
             <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md bg-pasir px-4 text-sm font-medium text-arang hover:bg-batu">
@@ -844,15 +875,17 @@ function Editor({
           </div>
         </Section>
 
-        <label className="flex items-center gap-3 border-t border-batu pt-6 text-[0.9375rem] text-arang">
-          <input
-            type="checkbox"
-            checked={f.aktif}
-            onChange={(e) => set("aktif", e.target.checked)}
-            className="h-5 w-5 accent-[var(--color-emas-ink)]"
-          />
-          Akses portal klien aktif
-        </label>
+        <fieldset disabled={locked} className="min-w-0">
+          <label className="flex items-center gap-3 border-t border-batu pt-6 text-[0.9375rem] text-arang">
+            <input
+              type="checkbox"
+              checked={f.aktif}
+              onChange={(e) => set("aktif", e.target.checked)}
+              className="h-5 w-5 accent-[var(--color-emas-ink)]"
+            />
+            Akses portal klien aktif
+          </label>
+        </fieldset>
       </div>
 
       {error && (
@@ -861,12 +894,14 @@ function Editor({
         </p>
       )}
       <div className="mt-6 flex gap-3">
-        <Btn onClick={save} disabled={saving || !!busy}>
-          {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          Simpan proyek
-        </Btn>
+        {!readOnly && (
+          <Btn onClick={save} disabled={saving || !!busy}>
+            {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {access === "termin" ? "Simpan termin" : "Simpan proyek"}
+          </Btn>
+        )}
         <Btn variant="ghost" onClick={cancel} disabled={saving}>
-          Batal
+          {readOnly ? "Tutup" : "Batal"}
         </Btn>
       </div>
     </div>

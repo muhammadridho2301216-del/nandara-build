@@ -19,14 +19,20 @@ export const Route = createFileRoute("/api/admin/upload")({
         if (!origin || !host || new URL(origin).host !== host) {
           return Response.json({ error: "Origin tidak valid" }, { status: 403 });
         }
-        const { isAdmin } = await import("@/server/admin-auth");
-        if (!(await isAdmin())) return Response.json({ error: "Tidak diizinkan" }, { status: 401 });
+        const { getCurrentAdmin, hasAnyAccess } = await import("@/server/admin-auth");
+        if (!(await getCurrentAdmin()))
+          return Response.json({ error: "Tidak diizinkan" }, { status: 401 });
 
         const form = await request.formData().catch(() => null);
         const file = form?.get("file");
         if (!(file instanceof File))
           return Response.json({ error: "File tidak ada" }, { status: 400 });
         const isPrivate = form?.get("scope") === "private";
+        // File privat = foto progres & dokumen proyek berjalan; publik = portofolio & artikel.
+        const allowed = isPrivate
+          ? await hasAnyAccess(["proyek", "ubah"])
+          : await hasAnyAccess(["portofolio", "ubah"], ["artikel", "ubah"]);
+        if (!allowed) return Response.json({ error: "Tidak diizinkan" }, { status: 403 });
         if (!ALLOWED.has(file.type) || (!isPrivate && file.type === "application/pdf")) {
           return Response.json(
             {

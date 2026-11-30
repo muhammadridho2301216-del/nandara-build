@@ -8,6 +8,8 @@ export const env = {
     leadsTableId: process.env["APPWRITE_LEADS_TABLE_ID"] ?? "leads",
   },
   adminPassword: process.env["ADMIN_PASSWORD"] ?? "",
+  /** Set "false" untuk menutup login akun bersama lama (ADMIN_PASSWORD) setelah migrasi. */
+  legacyLogin: process.env["ADMIN_LEGACY_LOGIN"] !== "false",
   sessionSecret: process.env["SESSION_SECRET"] ?? "",
   cookieSecure: process.env["COOKIE_SECURE"] !== "false",
   dataDir: process.env["DATA_DIR"] ?? ".data",
@@ -26,4 +28,5 @@ export const contentTables = {
   articles: process.env["APPWRITE_ARTICLES_TABLE_ID"] ?? "articles",
   clientProjects: process.env["APPWRITE_CLIENT_PROJECTS_TABLE_ID"] ?? "client_projects",
   privateBucket: process.env["APPWRITE_PORTAL_BUCKET_ID"] ?? "portal",
+  adminUsers: process.env["APPWRITE_ADMIN_USERS_TABLE_ID"] ?? "admin_users",
 };
