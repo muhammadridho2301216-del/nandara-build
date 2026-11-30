@@ -2,17 +2,19 @@
 @source "../src";
 @import "tw-animate-css";
 
-/* Font self-host (lihat design.md §3) */
+/* Font self-host (lihat design.md §3 & PRD Bagian 12) */
 @import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
 
 /*
- * Sistem desain Nandara Build — sumber kebenaran: /design.md
+ * Sistem desain Nandara Build — sumber kebenaran: /design.md & docs/PRD-Nandara-Build.pdf (Bagian 12)
  *
- * 1. @theme          → token brand (warna, font, radius) menjadi utility Tailwind
- *                      contoh: bg-kapur, text-emas-ink, font-mono, rounded-md
+ * 1. @theme          → token brand (warna, font, skala display, radius tegas) menjadi utility Tailwind
+ *                      contoh: bg-kapur, text-emas-ink, font-mono, rounded-sharp
  * 2. :root           → variabel semantik shadcn/ui dipetakan ke token brand
  * 3. @theme inline   → variabel semantik menjadi utility (bg-background, text-primary, …)
+ * 4. @utility        → skala tipografi display & utilitas teknis gambar kerja
  *
  * Aturan kontras: emas murni (emas) TIDAK boleh untuk teks di latar terang.
  * Pakai text-emas-ink. Emas murni hanya untuk latar tombol, garis, dan teks di latar arang.
@@ -23,35 +25,46 @@
     "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Palet "Material Tropis" (design.md §2.1) — beton, kapur, bata + emas logo */
+  /* Palet resmi PRD Bagian 12 ("Block × HDR" — Material Tropis) */
   --color-arang: #1c1a17;
   --color-beton: #3d3a35;
   --color-abu: #5f584e;
   --color-kapur: #f6f2ea;
-  --color-pasir: #ece4d6;
+  --color-pasir: #efe7d8;
   --color-batu: #d9cfbe;
+  --color-garis: #e4d3a8;
   --color-emas: #c9a35a;
   --color-emas-muda: #e8d6a6;
   --color-emas-ink: #7a5b26;
-  --color-bata: #a9472b;
-  /* Garis bingkai & pemisah section (gaya Block) */
-  --color-garis: #e4d3a8;
+  --color-bata: #a4472e;
   --color-success: #2f7d4f;
   --color-danger: #b3261e;
   --color-whatsapp: #25d366;
 
-  /* Bentuk (design.md §5.1) */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 16px;
+  /* Skala tipografi display & hierarki "kontraktor gagah" (design.md §14) */
+  --text-display-hero: clamp(2.5rem, 6.2vw, 5.25rem);
+  --text-display-section: clamp(1.875rem, 3.8vw, 3.25rem);
+  --text-heading-sub: clamp(1.375rem, 2.2vw, 1.875rem);
+  --text-heading-card: clamp(1.125rem, 1.4vw, 1.375rem);
+  --text-body-lead: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  --text-body: 1rem;
+  --text-caption: 0.875rem;
+  --text-stat-giant: clamp(2.5rem, 5.2vw, 4.5rem);
 
-  --shadow-card: 0 1px 2px rgb(28 26 23 / 0.06), 0 10px 28px -14px rgb(28 26 23 / 0.22);
+  /* Bentuk bersudut tegas / minim radius */
+  --radius-none: 0px;
+  --radius-sharp: 2px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+
+  --shadow-card: 0 1px 0 rgb(28 26 23 / 0.08), 0 8px 20px -16px rgb(28 26 23 / 0.25);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  --radius: 8px;
+  --radius: 4px;
   --background: var(--color-kapur);
   --foreground: var(--color-arang);
   --card: #ffffff;
@@ -108,6 +121,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -127,7 +142,75 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Label teknis gaya gambar kerja: "01 — LAYANAN" (design.md §3.1) */
+/* Skala tipografi display & hierarki kontraktor gagah */
+@utility type-display-hero {
+  font-family: var(--font-sans);
+  font-size: var(--text-display-hero);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@utility type-display-section {
+  font-family: var(--font-sans);
+  font-size: var(--text-display-section);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@utility type-heading {
+  font-family: var(--font-sans);
+  font-size: var(--text-heading-sub);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+@utility type-card-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-heading-card);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+@utility type-body-lead {
+  font-family: var(--font-sans);
+  font-size: var(--text-body-lead);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+@utility type-stat-giant {
+  font-family: var(--font-mono);
+  font-size: var(--text-stat-giant);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label teknis mono (satuan, metadata, notasi gambar kerja — tanpa pola "01 — LABEL") */
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -135,21 +218,6 @@
   line-height: 1.3;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-/* Motif kertas gambar kerja (design.md §4.1) */
-@utility bg-blueprint {
-  background-image:
-    linear-gradient(to right, rgb(232 214 166 / 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(232 214 166 / 0.08) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-@utility bg-blueprint-light {
-  background-image:
-    linear-gradient(to right, rgb(28 26 23 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(28 26 23 / 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
 }
 
 @keyframes nb-rise {

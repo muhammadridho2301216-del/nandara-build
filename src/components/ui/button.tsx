@@ -4,24 +4,33 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Tombol dasar Nandara Build (design.md §14 — gaya tegas kontraktor gagah).
+ * Primer: emas di atas arang/terang (kontras 7,3:1). Sekunder: outline tegas.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sharp text-[0.8125rem] font-bold uppercase tracking-[0.08em] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emas-ink disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+        default: "border border-emas bg-emas text-arang hover:border-emas-muda hover:bg-emas-muda",
+        primary: "border border-emas bg-emas text-arang hover:border-emas-muda hover:bg-emas-muda",
+        dark: "border border-arang bg-arang text-kapur hover:border-beton hover:bg-beton",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border-[1.5px] border-arang bg-transparent text-arang hover:bg-arang hover:text-kapur",
+        outlineDark:
+          "border-[1.5px] border-emas/80 bg-transparent text-kapur hover:border-emas hover:bg-emas/15 focus-visible:outline-emas",
+        secondary: "border border-garis bg-pasir text-arang hover:border-arang/40 hover:bg-batu",
+        ghost: "border border-transparent bg-transparent text-arang hover:bg-pasir",
+        destructive:
+          "border border-danger bg-danger text-kapur hover:border-danger/90 hover:bg-danger/90",
+        link: "border-0 bg-transparent px-0 text-emas-ink underline-offset-4 hover:text-arang hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        default: "min-h-12 px-6 py-2.5",
+        sm: "min-h-10 px-4 py-2 text-xs",
+        lg: "min-h-14 px-8 py-3 text-sm",
+        icon: "h-11 w-11 p-0",
       },
     },
     defaultVariants: {
