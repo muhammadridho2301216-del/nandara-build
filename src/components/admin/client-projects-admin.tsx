@@ -30,6 +30,7 @@ import {
   STAGE_STATUS,
   STAGE_STATUS_LABEL,
   clientProjectSchema,
+  formatPersen,
   portalFileUrl,
   type ClientProject,
   type ClientProjectInput,
@@ -37,6 +38,7 @@ import {
 import type { Access } from "@/lib/roles";
 import { formatRupiah } from "@/lib/utils";
 
+import { ProgressEditor } from "./progress-editor";
 import { Btn, Field, inputCls } from "./ui";
 import { uploadDocument, uploadImage } from "./upload";
 
@@ -60,7 +62,7 @@ const EMPTY: ClientProjectInput = {
   mulai: "",
   target: "",
   nilaiKontrak: 0,
-  progres: 0,
+  pekerjaan: [],
   status: "persiapan",
   tahapan: [],
   termin: [],
@@ -142,7 +144,7 @@ export function ClientProjectsAdmin({
                     <div className="h-2 w-48 overflow-hidden rounded-full bg-pasir">
                       <div className="h-full bg-emas" style={{ width: `${p.progres}%` }} />
                     </div>
-                    <span className="font-mono text-sm text-beton">{p.progres}%</span>
+                    <span className="font-mono text-sm text-beton">{formatPersen(p.progres)}%</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -450,18 +452,15 @@ function Editor({
               ))}
             </select>
           </Field>
-          <Field label={`Progres keseluruhan: ${f.progres}%`} className="md:col-span-2">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={f.progres}
-              onChange={(e) => set("progres", Number(e.target.value))}
-              className="w-full accent-[var(--color-emas-ink)]"
-            />
-          </Field>
         </fieldset>
+
+        <Section disabled={locked} title="Progres fisik berbobot">
+          <p className="-mt-2 mb-4 text-sm text-abu">
+            Tiap pekerjaan punya bobot terhadap proyek (total 100%), berisi sub-pekerjaan berbobot
+            terhadap pekerjaannya (total 100%). Centang sub yang selesai; persen dihitung otomatis.
+          </p>
+          <ProgressEditor value={f.pekerjaan} onChange={(v) => set("pekerjaan", v)} />
+        </Section>
 
         <Section
           disabled={locked}

@@ -12,7 +12,16 @@ test("portal klien: akses, isi, file privat, cabut akses", async ({ page, browse
   await page.getByLabel("Nama klien").fill("Bu Rina");
   await page.getByLabel("No. WhatsApp klien").fill("0812-3456-7890");
   await page.getByLabel("Nilai kontrak (Rp)").fill("450000000");
-  await page.getByLabel(/Progres keseluruhan/).fill("40");
+  // Progres berbobot: 1 pekerjaan 100%, sub 40% selesai + sub 60% belum → 40,00%.
+  await page.getByRole("button", { name: "Tambah pekerjaan" }).click();
+  await page.getByLabel("Nama pekerjaan 1").fill("Pekerjaan struktur");
+  await page.getByRole("button", { name: "Tambah sub-pekerjaan" }).click();
+  await page.getByLabel("Sub 1.1", { exact: true }).fill("Pondasi & sloof");
+  await page.getByLabel("Bobot sub 1.1").fill("40");
+  await page.getByLabel("Selesai sub 1.1").check();
+  await page.getByRole("button", { name: "Tambah sub-pekerjaan" }).click();
+  await page.getByLabel("Sub 1.2", { exact: true }).fill("Kolom & balok");
+  await expect(page.getByLabel("Bobot sub 1.2")).toHaveValue("60");
   await page.getByRole("button", { name: "Isi tahapan standar" }).click();
   await page.getByRole("button", { name: "Hitung dari skema termin" }).click();
   await page.getByLabel("Status termin 1").selectOption("lunas");

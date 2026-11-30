@@ -8,11 +8,20 @@ import path from "node:path";
 
 import { Client, ID, Query, TablesDB } from "node-appwrite";
 
-import { KODE_ALPHABET, type ClientProject } from "@/lib/portal-types";
+import {
+  KODE_ALPHABET,
+  migrateLegacyProgress,
+  persenProyek,
+  type ClientProject,
+} from "@/lib/portal-types";
 
 import { appwriteConfigured, contentTables, env } from "./env";
 
-export type NewClientProject = Omit<ClientProject, "id" | "kode" | "createdAt" | "updatedAt">;
+/** Isian dari admin. `progres` tidak diterima — dihitung dari `pekerjaan` saat disimpan. */
+export type NewClientProject = Omit<
+  ClientProject,
+  "id" | "kode" | "createdAt" | "updatedAt" | "progres"
+>;
 
 export interface ClientProjectStore {
   list(): Promise<ClientProject[]>;
@@ -24,13 +33,19 @@ export interface ClientProjectStore {
   regenerateKode(id: string): Promise<ClientProject>;
 }
 
+/** Penyimpanan mentah: menyimpan apa adanya, termasuk `progres` hasil hitungan. */
+type StoredProject = Omit<ClientProject, "id" | "kode" | "createdAt" | "updatedAt">;
+interface RawStore extends Omit<ClientProjectStore, "save"> {
+  save(input: StoredProject & { id?: string | undefined }): Promise<ClientProject>;
+}
+
 export function newKode(): string {
   const pick = () => KODE_ALPHABET[randomInt(KODE_ALPHABET.length)];
   const s = Array.from({ length: 8 }, pick).join("");
   return `${s.slice(0, 4)}-${s.slice(4)}`;
 }
 
-function appwriteStore(): ClientProjectStore {
+function appwriteStore(): RawStore {
   const db = new TablesDB(
     new Client()
       .setEndpoint(env.appwrite.endpoint)
@@ -86,7 +101,7 @@ function appwriteStore(): ClientProjectStore {
   };
 }
 
-function localStore(): ClientProjectStore {
+function localStore(): RawStore {
   const file = path.resolve(env.dataDir, "client-projects.json");
   let queue: Promise<unknown> = Promise.resolve();
   const lock = <T>(fn: () => Promise<T>) => {
@@ -154,8 +169,28 @@ function localStore(): ClientProjectStore {
   };
 }
 
+/**
+ * Lapisan progres berbobot (FR-W1):
+ * - baca: proyek lama yang hanya punya `progres` manual dimigrasikan menjadi satu pekerjaan
+ *   berbobot 100% dengan persen yang sama (tersimpan permanen saat proyek berikutnya disimpan);
+ * - simpan: `progres` selalu dihitung ulang dari `pekerjaan`, tidak pernah dari isian.
+ */
+function withWeightedProgress(inner: RawStore): ClientProjectStore {
+  const out = (p: ClientProject): ClientProject => migrateLegacyProgress(p);
+  const maybe = (p: ClientProject | undefined) => (p ? out(p) : undefined);
+  return {
+    list: async () => (await inner.list()).map(out),
+    get: async (id) => maybe(await inner.get(id)),
+    findByKode: async (kode) => maybe(await inner.findByKode(kode)),
+    save: async (input) =>
+      out(await inner.save({ ...input, progres: persenProyek(input.pekerjaan) })),
+    remove: (id) => inner.remove(id),
+    regenerateKode: async (id) => out(await inner.regenerateKode(id)),
+  };
+}
+
 let store: ClientProjectStore | undefined;
 export function getClientProjectStore(): ClientProjectStore {
-  store ??= appwriteConfigured() ? appwriteStore() : localStore();
+  store ??= withWeightedProgress(appwriteConfigured() ? appwriteStore() : localStore());
   return store;
 }
