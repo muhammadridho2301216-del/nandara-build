@@ -6,6 +6,7 @@ import { CONTACT, NAV, SITE, waLink } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 import { LogoMark } from "./logo-mark";
+import { GoldButton } from "./nandara";
 import { WhatsAppIcon } from "./whatsapp-float";
 
 export function Wordmark({
@@ -47,7 +48,7 @@ const navLink =
   "whitespace-nowrap text-[0.75rem] font-medium uppercase tracking-[0.1em] text-beton transition-colors hover:text-emas-ink xl:tracking-[0.14em]";
 const navActive = { className: "!text-emas-ink" };
 
-/** Header: logo di tengah, menu terbagi kiri–kanan (HDR); tombol aksi (Block). */
+/** Header: logo di tengah, menu terbagi kiri–kanan (HDR); tombol aksi tegas (GoldButton). */
 export function Header() {
   const [open, setOpen] = useState(false);
   const main = NAV.filter((n) => !("footerOnly" in n));
@@ -66,7 +67,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-garis bg-kapur/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-garis bg-kapur">
       {/* Desktop */}
       <div className="mx-auto hidden h-20 w-full max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center px-6 lg:grid xl:px-8">
         <nav aria-label="Navigasi utama (kiri)" className="flex items-center gap-5 xl:gap-8">
@@ -87,14 +88,9 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <a
-            href={waLink()}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md bg-emas px-4 text-sm font-medium text-arang transition-colors hover:bg-emas-muda xl:px-5"
-          >
+          <GoldButton href={waLink()} className="min-h-11 px-4 text-xs xl:px-5">
             Konsultasi Gratis
-          </a>
+          </GoldButton>
         </div>
       </div>
 
@@ -109,18 +105,13 @@ export function Header() {
           aria-expanded={open}
           aria-controls="menu-mobile"
           onClick={() => setOpen((v) => !v)}
-          className="grid h-12 w-12 place-items-center rounded-md border border-garis text-arang"
+          className="grid h-12 w-12 place-items-center rounded-sharp border border-garis text-arang"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {open && (
-        // Bukan `fixed`: header memakai backdrop-blur, dan backdrop-filter
-        // menjadikan header kotak pembungkus elemen fixed di dalamnya —
-        // menu fixed akan terpotong setinggi header (tidak terlihat).
-        // `absolute` terhadap header sticky membuat menu selalu menempel
-        // tepat di bawah bilah header dan menutupi sisa layar.
         <nav
           id="menu-mobile"
           aria-label="Navigasi utama"
@@ -139,15 +130,10 @@ export function Header() {
               </li>
             ))}
           </ul>
-          <a
-            href={waLink()}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-emas px-6 text-[0.9375rem] font-medium text-arang"
-          >
+          <GoldButton href={waLink()} className="mt-8 w-full">
             <WhatsAppIcon className="h-5 w-5" />
             Konsultasi Gratis via WhatsApp
-          </a>
+          </GoldButton>
           <p className="mt-4 text-center font-mono text-sm text-abu">{CONTACT.whatsappDisplay}</p>
         </nav>
       )}

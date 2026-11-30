@@ -4,13 +4,14 @@ import { Instagram } from "lucide-react";
 import { CONTACT, NAV, SITE, waLink } from "@/content/site";
 
 import { Wordmark } from "./header";
+import { DraftingRule } from "./nandara";
 import { WhatsAppIcon } from "./whatsapp-float";
 
-/** Footer gelap (HDR) dengan kalimat mono di kiri (Block). */
+/** Footer gelap (HDR) dengan kalimat mono di kiri (Block) dan garis pemisah gambar kerja. */
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="bg-[#2b2a27] px-5 pb-28 pt-14 text-kapur sm:px-8">
+    <footer className="bg-arang px-5 pb-28 pt-14 text-kapur sm:px-8">
       <div className="mx-auto w-full max-w-[1296px]">
         <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
@@ -75,7 +76,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-kapur/15 pt-6 text-xs text-kapur/70 sm:flex-row sm:justify-between">
+        <DraftingRule tone="dark" className="mt-14" />
+
+        <div className="mt-6 flex flex-col gap-2 text-xs text-kapur/70 sm:flex-row sm:justify-between">
           <p>
             © {year} {SITE.name}
           </p>
