@@ -107,7 +107,7 @@ export function getActivityStore(): ActivityStore {
  * jadi kesalahan hanya ditulis ke log server.
  */
 export async function logActivity(
-  me: AdminMe,
+  me: AdminMe | { nama: string; username: string; role: "klien" },
   project: { id: string; judul: string },
   changes: ActivityChange[],
 ): Promise<void> {

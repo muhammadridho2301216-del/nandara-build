@@ -43,7 +43,8 @@ export type ActivityEntry = {
   ringkasan: string;
   actorNama: string;
   actorUsername: string;
-  actorRole: SessionRole;
+  /** Jabatan tim, atau "klien" untuk komentar dari portal. */
+  actorRole: SessionRole | "klien";
 };
 
 export type ActivityChange = { aksi: ActivityType; ringkasan: string };

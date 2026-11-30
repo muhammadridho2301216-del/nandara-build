@@ -26,7 +26,9 @@ import { Route as ArtikelSlugRouteImport } from './routes/artikel.$slug'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
 import { Route as PortofolioIndexRouteImport } from './routes/portofolio.index'
 import { Route as PortofolioSlugRouteImport } from './routes/portofolio.$slug'
+import { Route as ApiAdminCommentsRouteImport } from './routes/api.admin.comments'
 import { Route as ApiAdminUploadRouteImport } from './routes/api.admin.upload'
+import { Route as ApiPortalCommentsRouteImport } from './routes/api.portal.comments'
 import { Route as ApiPortalFileIdRouteImport } from './routes/api.portal.file.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -114,9 +116,19 @@ const PortofolioSlugRoute = PortofolioSlugRouteImport.update({
   path: '/portofolio/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminCommentsRoute = ApiAdminCommentsRouteImport.update({
+  id: '/api/admin/comments',
+  path: '/api/admin/comments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
   id: '/api/admin/upload',
   path: '/api/admin/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPortalCommentsRoute = ApiPortalCommentsRouteImport.update({
+  id: '/api/portal/comments',
+  path: '/api/portal/comments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPortalFileIdRoute = ApiPortalFileIdRouteImport.update({
@@ -143,7 +155,9 @@ export interface FileRoutesByFullPath {
   '/portofolio/$slug': typeof PortofolioSlugRoute
   '/artikel/': typeof ArtikelIndexRoute
   '/portofolio/': typeof PortofolioIndexRoute
+  '/api/admin/comments': typeof ApiAdminCommentsRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/portal/comments': typeof ApiPortalCommentsRoute
   '/api/portal/file/$id': typeof ApiPortalFileIdRoute
 }
 export interface FileRoutesByTo {
@@ -164,7 +178,9 @@ export interface FileRoutesByTo {
   '/portofolio/$slug': typeof PortofolioSlugRoute
   '/artikel': typeof ArtikelIndexRoute
   '/portofolio': typeof PortofolioIndexRoute
+  '/api/admin/comments': typeof ApiAdminCommentsRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/portal/comments': typeof ApiPortalCommentsRoute
   '/api/portal/file/$id': typeof ApiPortalFileIdRoute
 }
 export interface FileRoutesById {
@@ -186,7 +202,9 @@ export interface FileRoutesById {
   '/portofolio/$slug': typeof PortofolioSlugRoute
   '/artikel/': typeof ArtikelIndexRoute
   '/portofolio/': typeof PortofolioIndexRoute
+  '/api/admin/comments': typeof ApiAdminCommentsRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/portal/comments': typeof ApiPortalCommentsRoute
   '/api/portal/file/$id': typeof ApiPortalFileIdRoute
 }
 export interface FileRouteTypes {
@@ -209,7 +227,9 @@ export interface FileRouteTypes {
     | '/portofolio/$slug'
     | '/artikel/'
     | '/portofolio/'
+    | '/api/admin/comments'
     | '/api/admin/upload'
+    | '/api/portal/comments'
     | '/api/portal/file/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -230,7 +250,9 @@ export interface FileRouteTypes {
     | '/portofolio/$slug'
     | '/artikel'
     | '/portofolio'
+    | '/api/admin/comments'
     | '/api/admin/upload'
+    | '/api/portal/comments'
     | '/api/portal/file/$id'
   id:
     | '__root__'
@@ -251,7 +273,9 @@ export interface FileRouteTypes {
     | '/portofolio/$slug'
     | '/artikel/'
     | '/portofolio/'
+    | '/api/admin/comments'
     | '/api/admin/upload'
+    | '/api/portal/comments'
     | '/api/portal/file/$id'
   fileRoutesById: FileRoutesById
 }
@@ -273,7 +297,9 @@ export interface RootRouteChildren {
   PortofolioSlugRoute: typeof PortofolioSlugRoute
   ArtikelIndexRoute: typeof ArtikelIndexRoute
   PortofolioIndexRoute: typeof PortofolioIndexRoute
+  ApiAdminCommentsRoute: typeof ApiAdminCommentsRoute
   ApiAdminUploadRoute: typeof ApiAdminUploadRoute
+  ApiPortalCommentsRoute: typeof ApiPortalCommentsRoute
   ApiPortalFileIdRoute: typeof ApiPortalFileIdRoute
 }
 
@@ -398,11 +424,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortofolioSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/comments': {
+      id: '/api/admin/comments'
+      path: '/api/admin/comments'
+      fullPath: '/api/admin/comments'
+      preLoaderRoute: typeof ApiAdminCommentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/upload': {
       id: '/api/admin/upload'
       path: '/api/admin/upload'
       fullPath: '/api/admin/upload'
       preLoaderRoute: typeof ApiAdminUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/portal/comments': {
+      id: '/api/portal/comments'
+      path: '/api/portal/comments'
+      fullPath: '/api/portal/comments'
+      preLoaderRoute: typeof ApiPortalCommentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/portal/file/$id': {
@@ -433,7 +473,9 @@ const rootRouteChildren: RootRouteChildren = {
   PortofolioSlugRoute: PortofolioSlugRoute,
   ArtikelIndexRoute: ArtikelIndexRoute,
   PortofolioIndexRoute: PortofolioIndexRoute,
+  ApiAdminCommentsRoute: ApiAdminCommentsRoute,
   ApiAdminUploadRoute: ApiAdminUploadRoute,
+  ApiPortalCommentsRoute: ApiPortalCommentsRoute,
   ApiPortalFileIdRoute: ApiPortalFileIdRoute,
 }
 export const routeTree = rootRouteImport
