@@ -79,7 +79,15 @@ export function Footer() {
           <p>
             © {year} {SITE.name}
           </p>
-          <p>{SITE.tagline}</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+            <Link
+              to="/kebijakan-privasi"
+              className="underline-offset-4 transition-colors hover:text-emas hover:underline"
+            >
+              Kebijakan privasi
+            </Link>
+            <p>{SITE.tagline}</p>
+          </div>
         </div>
       </div>
     </footer>

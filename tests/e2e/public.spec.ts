@@ -2,7 +2,16 @@ import { expect, test } from "@playwright/test";
 
 import { chooseOption } from "./helpers";
 
-const PAGES = ["/", "/layanan", "/portofolio", "/proses", "/estimasi-biaya", "/tentang", "/kontak"];
+const PAGES = [
+  "/",
+  "/layanan",
+  "/portofolio",
+  "/proses",
+  "/estimasi-biaya",
+  "/tentang",
+  "/kontak",
+  "/kebijakan-privasi",
+];
 
 test.describe("halaman publik", () => {
   for (const path of PAGES) {
@@ -35,9 +44,27 @@ test.describe("halaman publik", () => {
   test("sitemap & robots", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("https://nandarabuild.test/layanan");
+    expect(sitemap).toContain("https://nandarabuild.test/kebijakan-privasi");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Disallow: /admin");
     expect(robots).toContain("Disallow: /pantau");
+  });
+
+  test("kebijakan privasi tertaut dari footer & boleh diindeks", async ({ page, request }) => {
+    for (const path of ["/", "/kontak", "/artikel"]) {
+      await page.goto(path);
+      const link = page.getByRole("contentinfo").getByRole("link", { name: "Kebijakan privasi" });
+      await expect(link).toHaveAttribute("href", "/kebijakan-privasi");
+    }
+    await page.getByRole("contentinfo").getByRole("link", { name: "Kebijakan privasi" }).click();
+    await expect(page).toHaveURL(/\/kebijakan-privasi$/);
+    await expect(page.locator("h1")).toHaveText(/kebijakan privasi/i);
+    await expect(
+      page.getByRole("heading", { name: /Hak Anda sebagai pemilik data/ }),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).not.toContain("Disallow: /kebijakan-privasi");
   });
 
   test("gambar preview share link (og:image)", async ({ page, request }) => {

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as EstimasiBiayaRouteImport } from './routes/estimasi-biaya'
+import { Route as KebijakanPrivasiRouteImport } from './routes/kebijakan-privasi'
 import { Route as KontakRouteImport } from './routes/kontak'
 import { Route as LayananRouteImport } from './routes/layanan'
 import { Route as PantauRouteImport } from './routes/pantau'
@@ -41,6 +42,11 @@ const AdminRoute = AdminRouteImport.update({
 const EstimasiBiayaRoute = EstimasiBiayaRouteImport.update({
   id: '/estimasi-biaya',
   path: '/estimasi-biaya',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KebijakanPrivasiRoute = KebijakanPrivasiRouteImport.update({
+  id: '/kebijakan-privasi',
+  path: '/kebijakan-privasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontakRoute = KontakRouteImport.update({
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/estimasi-biaya': typeof EstimasiBiayaRoute
+  '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
   '/layanan': typeof LayananRoute
   '/pantau': typeof PantauRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/estimasi-biaya': typeof EstimasiBiayaRoute
+  '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
   '/layanan': typeof LayananRoute
   '/pantau': typeof PantauRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/estimasi-biaya': typeof EstimasiBiayaRoute
+  '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
   '/layanan': typeof LayananRoute
   '/pantau': typeof PantauRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/estimasi-biaya'
+    | '/kebijakan-privasi'
     | '/kontak'
     | '/layanan'
     | '/pantau'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/estimasi-biaya'
+    | '/kebijakan-privasi'
     | '/kontak'
     | '/layanan'
     | '/pantau'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/estimasi-biaya'
+    | '/kebijakan-privasi'
     | '/kontak'
     | '/layanan'
     | '/pantau'
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   EstimasiBiayaRoute: typeof EstimasiBiayaRoute
+  KebijakanPrivasiRoute: typeof KebijakanPrivasiRoute
   KontakRoute: typeof KontakRoute
   LayananRoute: typeof LayananRoute
   PantauRoute: typeof PantauRoute
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/estimasi-biaya'
       fullPath: '/estimasi-biaya'
       preLoaderRoute: typeof EstimasiBiayaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kebijakan-privasi': {
+      id: '/kebijakan-privasi'
+      path: '/kebijakan-privasi'
+      fullPath: '/kebijakan-privasi'
+      preLoaderRoute: typeof KebijakanPrivasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kontak': {
@@ -399,6 +419,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   EstimasiBiayaRoute: EstimasiBiayaRoute,
+  KebijakanPrivasiRoute: KebijakanPrivasiRoute,
   KontakRoute: KontakRoute,
   LayananRoute: LayananRoute,
   PantauRoute: PantauRoute,
