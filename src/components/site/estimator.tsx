@@ -59,11 +59,11 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white">
+    <div className="overflow-hidden rounded-sharp border border-garis bg-white">
       <div className="grid lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-8 p-6 sm:p-8">
           <fieldset>
-            <legend className="text-[0.9375rem] text-arang">Jenis pekerjaan</legend>
+            <legend className="text-[0.9375rem] font-semibold text-arang">Jenis pekerjaan</legend>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {pricing.jobs.map((j) => (
                 <OptionCard
@@ -79,7 +79,7 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
 
           <div>
             <div className="flex items-end justify-between gap-4">
-              <label htmlFor={areaId} className="text-[0.9375rem] text-arang">
+              <label htmlFor={areaId} className="text-[0.9375rem] font-semibold text-arang">
                 Luas bangunan
               </label>
               <div className="flex items-center gap-2">
@@ -100,7 +100,7 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
                     setAreaText(String(n));
                   }}
                   aria-label="Luas dalam meter persegi"
-                  className="tabular h-11 w-24 rounded-md border border-batu bg-white px-3 text-right text-base text-arang"
+                  className="tabular h-11 w-24 rounded-sharp border border-batu bg-white px-3 text-right text-base text-arang"
                 />
                 <span className="text-sm text-abu">m²</span>
               </div>
@@ -119,14 +119,14 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
               aria-valuetext={`${area} meter persegi`}
               className="mt-4 h-2 w-full cursor-pointer accent-[var(--color-emas-ink)]"
             />
-            <div className="mt-1 flex justify-between font-mono text-xs text-abu">
+            <div className="tabular mt-1 flex justify-between font-mono text-xs text-abu">
               <span>{MIN_AREA} m²</span>
               <span>{MAX_AREA} m²</span>
             </div>
           </div>
 
           <fieldset>
-            <legend className="text-[0.9375rem] text-arang">Kualitas material</legend>
+            <legend className="text-[0.9375rem] font-semibold text-arang">Kualitas material</legend>
             <div className="mt-3 grid grid-cols-3 gap-3">
               {TIERS.map((key) => (
                 <OptionCard
@@ -142,18 +142,20 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
           </fieldset>
         </div>
 
-        <div className="relative flex flex-col justify-between gap-8 bg-[#2b2a27] p-6 text-kapur sm:p-8">
+        <div className="relative flex flex-col justify-between gap-8 border-t border-garis bg-arang p-6 text-kapur sm:p-8 lg:border-l lg:border-t-0">
           <div aria-live="polite">
-            <p className="font-mono text-sm text-kapur/70">Perkiraan biaya</p>
-            <p className="tabular mt-4 whitespace-nowrap text-[1.875rem] font-normal leading-tight tracking-[-0.03em] sm:text-[2.75rem]">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-emas">
+              Perkiraan biaya
+            </p>
+            <p className="tabular mt-4 whitespace-nowrap font-mono text-[1.875rem] font-bold leading-tight tracking-[-0.03em] text-kapur sm:text-[2.5rem]">
               {formatRupiahShort(min)}
               <span className="text-kapur/40"> – </span>
               {formatRupiahShort(max)}
             </p>
-            <p className="tabular mt-2 text-sm text-kapur/70">
+            <p className="tabular mt-2 text-sm text-kapur/75">
               {formatRupiah(min)} – {formatRupiah(max)}
             </p>
-            <p className="mt-6 text-sm leading-relaxed text-kapur/60">
+            <p className="mt-6 text-sm leading-relaxed text-kapur/70">
               Kisaran umum pasar, diperbarui {pricing.updated}. Bukan penawaran. Biaya pasti
               ditentukan lewat survei dan RAB rinci.
             </p>
@@ -167,7 +169,7 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
               onClick={() =>
                 track("use_calculator", { pekerjaan: job.id, kualitas: tier, luas: area })
               }
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-emas px-6 text-[0.9375rem] font-medium text-arang transition-colors hover:bg-emas-muda"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sharp border border-emas bg-emas px-6 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-arang transition-colors hover:border-emas-muda hover:bg-emas-muda"
             >
               Minta RAB rinci gratis
             </a>
@@ -175,7 +177,7 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
               type="button"
               onClick={downloadPdf}
               disabled={pdfBusy}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-kapur/40 px-6 text-[0.9375rem] font-medium text-kapur transition-colors hover:border-kapur hover:bg-kapur/10 disabled:opacity-70"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sharp border-[1.5px] border-kapur/60 px-6 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-kapur transition-colors hover:border-kapur hover:bg-kapur/10 disabled:opacity-70"
             >
               {pdfBusy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -189,8 +191,8 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
       </div>
 
       {/* Termin: rincian tidak ditampilkan — skemanya menyesuaikan nilai proyek */}
-      <div className="border-t border-batu p-6 sm:p-8">
-        <h3 className="text-lg font-normal text-arang">Pembayaran bertahap</h3>
+      <div className="border-t border-garis bg-pasir/50 p-6 sm:p-8">
+        <h3 className="text-lg font-bold text-arang">Pembayaran bertahap</h3>
         <p className="mt-2 text-[0.9375rem] text-beton">
           Skema termin pembayaran menyesuaikan nilai proyek dan kesepakatan bersama — rincian
           finalnya tertulis di SPK sebelum pekerjaan dimulai.
@@ -221,14 +223,14 @@ function OptionCard({
   return (
     <label
       className={cn(
-        "flex min-h-12 cursor-pointer flex-col justify-center rounded-lg border px-3 py-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-emas-ink",
+        "flex min-h-12 cursor-pointer flex-col justify-center rounded-sharp border px-3 py-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-emas-ink",
         checked
-          ? "border-emas-ink bg-emas/15 text-arang"
+          ? "border-arang bg-pasir text-arang"
           : "border-batu bg-white text-arang hover:border-abu",
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-sm font-semibold">{label}</span>
       {hint ? (
         <span
           className={cn("tabular mt-1 text-[0.6875rem]", checked ? "text-emas-ink" : "text-abu")}

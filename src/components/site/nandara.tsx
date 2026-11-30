@@ -265,9 +265,11 @@ export function DraftingRule({
       className={cn("flex w-full items-center gap-3", className)}
     >
       <span className={cn("h-2.5 w-px shrink-0", tickColor)} />
-      {label ? <span className={cn("label-mono shrink-0", textColor)}>{label}</span> : null}
-      <span className={cn("h-px flex-1", lineColor)} />
-      {meta ? <span className={cn("label-mono tabular shrink-0", textColor)}>{meta}</span> : null}
+      {label ? <span className={cn("label-mono min-w-0 truncate", textColor)}>{label}</span> : null}
+      <span className={cn("h-px min-w-4 flex-1", lineColor)} />
+      {meta ? (
+        <span className={cn("label-mono tabular min-w-0 truncate", textColor)}>{meta}</span>
+      ) : null}
       <span className={cn("h-2.5 w-px shrink-0", tickColor)} />
     </div>
   );

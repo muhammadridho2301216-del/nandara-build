@@ -1,22 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Check, X } from "lucide-react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowUpRight, Check, X } from "lucide-react";
 
-import { Estimator } from "@/components/site/estimator";
 import { ArticleCard } from "@/components/site/article-card";
-import { ProjectCard } from "@/components/site/project-card";
+import { Estimator } from "@/components/site/estimator";
 import { FaqList } from "@/components/site/faq";
 import {
-  CenteredTitle,
+  ArchitecturalCard,
+  DisplayHeading,
+  DraftingRule,
   GhostButton,
   GoldButton,
   OutlineButton,
   Section,
-  SectionHeading,
+  StatStrip,
   TextLink,
+  type StatItem,
 } from "@/components/site/nandara";
 import { IMAGES, type ResponsiveImage } from "@/content/images";
-import { CONTACT, SERVICES, SITE, waLink } from "@/content/site";
-import type { Article, Project, Testimonial } from "@/lib/content-types";
+import { CONTACT, HERO_POINTS, REASONS, SERVICES, SITE, waLink } from "@/content/site";
+import {
+  coverImage,
+  mediaUrl,
+  type Article,
+  type Project,
+  type Testimonial,
+} from "@/lib/content-types";
 import {
   getPricing,
   getPublishedArticles,
@@ -95,12 +103,12 @@ function Photo({
   );
 }
 
-/* ── Hero (Block): foto penuh, judul kapital besar, subjudul mono, satu tombol ── */
+/* ── 1. Hero full-bleed foto proyek asli, headline display uppercase + 1 aksen emas, dual CTA ── */
 function Hero() {
   return (
     <section
       id="home"
-      className="relative isolate flex min-h-[600px] items-end overflow-hidden md:min-h-[min(86vh,780px)]"
+      className="relative isolate flex min-h-[620px] flex-col justify-between overflow-hidden bg-arang md:min-h-[min(88vh,820px)]"
     >
       <Photo
         image={IMAGES.heroVilla}
@@ -109,167 +117,265 @@ function Hero() {
         priority
         className="absolute inset-0 -z-10 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(28_26_23/0.78)_0%,rgb(28_26_23/0.45)_55%,rgb(28_26_23/0.15)_100%)]" />
-      <div className="w-full px-5 pb-14 pt-24 sm:px-8 md:pb-20">
-        <h1 className="max-w-[14ch] text-[3rem] font-normal uppercase leading-[0.95] tracking-[-0.04em] text-kapur sm:text-[4.5rem] lg:text-[6.25rem]">
-          Bangun &amp; renovasi tanpa repot
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(28_26_23/0.9)_0%,rgb(28_26_23/0.68)_52%,rgb(28_26_23/0.3)_100%)]" />
+
+      <div className="w-full px-5 pb-12 pt-20 sm:px-8 md:pb-16 md:pt-28">
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="h-[2px] w-8 bg-emas" />
+          <span className="label-mono text-emas">Kontraktor Rumah Tinggal · Jawa Timur</span>
+        </div>
+
+        <h1 className="type-display-hero mt-5 max-w-[14ch] text-kapur">
+          Bangun &amp; Renovasi <span className="text-emas">Tanpa Repot</span>
         </h1>
-        <p className="mt-6 max-w-[34rem] font-mono text-[0.9375rem] leading-relaxed text-kapur/90 sm:text-base">
+
+        <p className="type-body-lead mt-6 max-w-[36rem] text-kapur/90">
           Desain, RAB rinci, dan SPK resmi sudah di tangan Anda sebelum membayar DP. Survei gratis.
         </p>
-        <GoldButton href={waLink("konsultasi & survei gratis")} className="mt-8">
-          Konsultasi Gratis
-        </GoldButton>
+
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <GoldButton href={waLink("konsultasi & survei gratis")}>Konsultasi Gratis</GoldButton>
+          <GhostButton href="/portofolio">Lihat Portofolio</GhostButton>
+        </div>
+      </div>
+
+      {/* Strip jaminan faktual di kaki hero */}
+      <div className="border-t border-kapur/20 bg-arang/90">
+        <ul className="grid divide-y divide-kapur/15 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {HERO_POINTS.map((point) => {
+            const Icon = point.icon;
+            return (
+              <li key={point.title} className="flex items-center gap-3.5 px-5 py-4 sm:px-8">
+                <Icon className="h-5 w-5 shrink-0 text-emas" strokeWidth={1.75} aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-sm font-bold uppercase tracking-[0.04em] text-kapur">
+                    {point.title}
+                  </p>
+                  <p className="text-xs text-kapur/75">{point.body}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
 }
 
-/* ── Cara kerja (Block): 4 kolom bersekat garis, foto kecil di bawah ── */
-const STEPS = [
+/* ── 2. Strip statistik angka raksasa (StatStrip) — hanya angka nyata dari repo/kebijakan ── */
+function KeyStats({ projectCount }: { projectCount: number }) {
+  const items: StatItem[] = [
+    {
+      value: "Rp 0",
+      label: "Biaya survei lokasi",
+      note: "Konsultasi & ukur lokasi tanpa kewajiban lanjut",
+    },
+    {
+      value: "100%",
+      label: "Item tertulis di RAB",
+      note: "Volume & harga satuan rinci sebelum membayar DP",
+    },
+    {
+      value: "1",
+      unit: "Harga",
+      label: "Dikunci di SPK resmi",
+      note: "Tidak berubah tanpa persetujuan tertulis Anda",
+    },
+    projectCount > 0
+      ? {
+          value: String(projectCount),
+          unit: "Proyek",
+          label: "Portofolio terbit",
+          note: "Dokumentasi pekerjaan asli Nandara Build",
+        }
+      : {
+          value: String(SERVICES.length),
+          unit: "Layanan",
+          label: "Satu atap terpadu",
+          note: "Arsitektur, perencanaan RAB, dan konstruksi",
+        },
+  ];
+
+  return (
+    <section aria-label="Angka komitmen Nandara Build" className="bg-arang">
+      <StatStrip items={items} tone="dark" columns={4} className="border-t-0" />
+    </section>
+  );
+}
+
+/* ── 3. Grid layanan bersudut tegas ── */
+function ServicesSection() {
+  return (
+    <Section id="layanan" className="bg-kapur">
+      <DraftingRule label="Layanan Utama" meta="Arsitektur · RAB · Konstruksi" />
+
+      <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <DisplayHeading as="h2" size="section">
+            Satu Tim Dari Gambar Kerja Hingga Kunci Rumah
+          </DisplayHeading>
+          <p className="type-body-lead mt-4 text-beton">
+            Seluruh tahap desain, perhitungan anggaran, dan pengerjaan lapangan ditangani satu
+            tanggung jawab agar hasil sesuai rencana.
+          </p>
+        </div>
+        <OutlineButton href="/layanan" className="shrink-0 self-start md:self-auto">
+          Lihat Semua Layanan
+        </OutlineButton>
+      </div>
+
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
+        {SERVICES.map((s) => (
+          <ArchitecturalCard
+            key={s.name}
+            as="article"
+            tone="light"
+            accentEdge="top"
+            accentColor="emas"
+            padding="none"
+            interactive
+            className="flex flex-col overflow-hidden bg-white"
+          >
+            <div className="relative overflow-hidden border-b border-garis bg-pasir">
+              <Photo
+                image={s.image}
+                alt={s.name}
+                sizes="(min-width: 768px) 380px, 95vw"
+                className="aspect-[4/3] w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+              />
+              <span className="label-mono absolute bottom-0 left-0 bg-arang px-3.5 py-2 text-emas">
+                {s.short}
+              </span>
+            </div>
+
+            <div className="flex flex-1 flex-col p-6">
+              <h3 className="type-card-title text-arang">{s.name}</h3>
+              <p className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-beton">{s.body}</p>
+              <div className="mt-5 border-t border-garis pt-4">
+                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-emas-ink">
+                  <Check className="h-4 w-4 shrink-0" aria-hidden />
+                  <span>{s.deliverable}</span>
+                </p>
+                <TextLink href={waLink(s.waTopic)} className="mt-3">
+                  Tanya layanan ini
+                </TextLink>
+              </div>
+            </div>
+          </ArchitecturalCard>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* ── 4. Cara Kerja 4 langkah (DNA Arsitag): Konsultasi → RAB & Penawaran → Pantau Progres → Serah Terima ── */
+const WORKFLOW_STEPS = [
   {
-    title: "Ceritakan kebutuhan Anda",
-    body: "Chat kami lewat WhatsApp: rencana, kondisi rumah, dan budget. Konsultasinya gratis.",
-    link: { label: "Chat WhatsApp", href: waLink() },
-    image: IMAGES.interiorSpace,
+    num: "01",
+    title: "Konsultasi",
+    body: "Diskusikan kebutuhan ruang, kondisi bangunan, dan rencana anggaran lewat WhatsApp. Dilanjutkan survei lokasi gratis tanpa kewajiban.",
+    cta: { label: "Chat WhatsApp", href: waLink("konsultasi & survei gratis") },
+    deliverable: "Survei & ukur lokasi gratis",
   },
   {
-    title: "Survei lokasi gratis",
-    body: "Tim kami datang mengukur dan mengecek kondisi bangunan, tanpa biaya dan tanpa kewajiban lanjut.",
-    link: { label: "Jadwalkan survei", href: waLink("survei lokasi gratis") },
-    image: IMAGES.processSite,
+    num: "02",
+    title: "RAB & Penawaran",
+    body: "Anda menerima gambar rancangan, spesifikasi merek material, dan rincian biaya per item pekerjaan sebelum membayar DP.",
+    cta: { label: "Lihat contoh RAB", href: "/proses#transparansi" },
+    deliverable: "Gambar kerja + RAB rinci",
   },
   {
-    title: "Terima desain & RAB rinci",
-    body: "Gambar rancangan dan rincian biaya per item pekerjaan, sebelum Anda membayar DP.",
-    link: { label: "Lihat contoh RAB", href: "/proses#transparansi" },
-    image: IMAGES.detailMaterial,
+    num: "03",
+    title: "Pantau Progres",
+    body: "Harga dikunci di SPK resmi dan pembayaran mengikuti termin. Perkembangan pekerjaan dan foto lapangan dapat dipantau langsung secara online.",
+    cta: { label: "Buka Portal Pantau", href: "/pantau" },
+    deliverable: "Akses portal /pantau klien",
   },
   {
-    title: "Bangun dengan tenang",
-    body: "Harga dikunci di SPK, pembayaran bertahap sesuai progres, garansi tertulis.",
-    link: { label: "Lihat proses lengkap", href: "/proses" },
-    image: IMAGES.heroVilla,
+    num: "04",
+    title: "Serah Terima",
+    body: "Pengecekan bersama seluruh hasil pekerjaan sesuai gambar kerja, penyerahan kunci, dan masa garansi tertulis dimulai.",
+    cta: { label: "Lihat proses lengkap", href: "/proses" },
+    deliverable: "Berita acara + garansi SPK",
   },
-];
+] as const;
 
 function HowItWorks() {
   return (
-    <section id="cara-kerja" className="scroll-mt-20">
-      <div className="flex flex-col gap-6 px-5 py-12 sm:px-8 md:flex-row md:items-center md:justify-between md:py-16">
-        <h2 className="max-w-[40rem] text-[1.75rem] font-normal leading-[1.2] tracking-[-0.02em] text-arang sm:text-[2.25rem]">
-          Kontraktor rumah tinggal di Jawa Timur dengan RAB yang bisa Anda periksa
-        </h2>
+    <Section id="cara-kerja" className="bg-pasir">
+      <DraftingRule label="Cara Kerja" meta="4 Tahap Terukur" />
+
+      <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <DisplayHeading as="h2" size="section">
+            Empat Langkah Jelas Tanpa Biaya Tersembunyi
+          </DisplayHeading>
+          <p className="type-body-lead mt-4 text-beton">
+            Setiap tahap memiliki dokumen tertulis dan progres yang bisa Anda periksa sendiri dari
+            awal hingga kunci diserahkan.
+          </p>
+        </div>
         <OutlineButton href="/proses" className="shrink-0 self-start md:self-auto">
-          Pelajari cara kerja kami
+          Pelajari Alur Lengkap
         </OutlineButton>
       </div>
-      <ol className="grid border-t border-garis sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map((s, i) => (
+
+      <ol className="mt-10 grid border border-garis bg-kapur sm:grid-cols-2 lg:grid-cols-4">
+        {WORKFLOW_STEPS.map((step, i) => (
           <li
-            key={s.title}
+            key={step.num}
             className={[
-              "flex flex-col border-garis px-5 pb-8 pt-7 sm:px-8",
+              "flex flex-col justify-between border-garis p-6 sm:p-7",
               i > 0 ? "border-t sm:border-t-0" : "",
               i % 2 === 1 ? "sm:border-l" : "",
               i >= 2 ? "sm:border-t lg:border-t-0" : "",
               i > 0 ? "lg:border-l" : "",
             ].join(" ")}
           >
-            <h3 className="text-xl font-normal leading-snug tracking-[-0.01em] text-arang">
-              {s.title}
-            </h3>
-            <p className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-abu">{s.body}</p>
-            <TextLink href={s.link.href} className="mt-4">
-              {s.link.label}
-            </TextLink>
-            <Photo
-              image={s.image}
-              sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
-              className="mt-8 aspect-[5/3] w-full rounded-lg object-cover"
-            />
+            <div>
+              <span className="tabular font-mono text-3xl font-bold leading-none text-emas-ink">
+                {step.num}
+              </span>
+              <h3 className="type-card-title mt-5 uppercase text-arang">{step.title}</h3>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-beton">{step.body}</p>
+            </div>
+            <div className="mt-6 border-t border-garis pt-4">
+              <p className="label-mono text-abu">{step.deliverable}</p>
+              <TextLink href={step.cta.href} className="mt-3">
+                {step.cta.label}
+              </TextLink>
+            </div>
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
 
-/* ── Layanan (HDR): judul tengah kapital, foto bersudut diagonal + label bergaris ── */
-function Services() {
-  return (
-    <Section id="layanan" className="bg-white">
-      <CenteredTitle>Desain, RAB &amp; konstruksi</CenteredTitle>
-      <div className="mx-auto mt-12 grid max-w-[1120px] gap-10 md:grid-cols-3 md:gap-6">
-        {SERVICES.map((s) => (
-          <article key={s.name} className="flex flex-col">
-            <div className="relative overflow-hidden rounded-bl-[2.5rem] rounded-tr-[2.5rem]">
-              <Photo
-                image={s.image}
-                sizes="(min-width: 768px) 360px, 90vw"
-                className="aspect-[4/5] w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-arang/25" />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border-2 border-kapur px-5 py-2 text-center text-lg font-semibold text-kapur [text-shadow:0_1px_8px_rgb(0_0_0/0.35)] sm:text-xl">
-                {s.short}
-              </span>
-            </div>
-            <h3 className="sr-only">{s.name}</h3>
-            <p className="mt-5 flex-1 text-[0.9375rem] leading-relaxed text-abu">{s.body}</p>
-            <TextLink href={waLink(s.waTopic)} className="mt-3">
-              Tanya layanan ini
-            </TextLink>
-          </article>
-        ))}
-      </div>
+      {/* Panel sorotan fitur /pantau yang sudah ada */}
+      <ArchitecturalCard
+        tone="dark"
+        accentEdge="left"
+        accentColor="emas"
+        padding="md"
+        className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="max-w-2xl">
+          <span className="label-mono text-emas">Transparansi Lapangan</span>
+          <p className="mt-2 text-lg font-bold text-kapur">
+            Sudah menjadi klien Nandara Build? Pantau progres proyek Anda secara langsung.
+          </p>
+          <p className="mt-1 text-sm text-kapur/75">
+            Lihat persentase pekerjaan, status termin, dokumentasi foto lapangan, dan dokumen SPK
+            kapan saja lewat portal klien.
+          </p>
+        </div>
+        <OutlineButton href="/pantau" tone="dark" className="shrink-0 self-start sm:self-auto">
+          Buka Portal Pantau
+        </OutlineButton>
+      </ArchitecturalCard>
     </Section>
   );
 }
 
-/* ── Panel bukti (Block "Trusted by…") ── */
-const PROOF = [
-  {
-    title: "Biaya jelas sebelum mulai",
-    items: [
-      { big: "Rp 0", text: "biaya survei lokasi & konsultasi" },
-      { big: "100%", text: "item pekerjaan tertulis di RAB, lengkap volume & harga satuan" },
-    ],
-  },
-  {
-    title: "Kerja tertulis & bergaransi",
-    items: [
-      { big: "1 harga", text: "dikunci di SPK, tidak berubah tanpa persetujuan Anda" },
-      { big: "Tertulis", text: "garansi setelah serah terima pekerjaan" },
-    ],
-  },
-];
-
-function Proof() {
-  return (
-    <Section id="bukti">
-      <SectionHeading title="Yang Anda pegang sejak hari pertama" />
-      <div className="mt-10 grid gap-5 lg:grid-cols-2">
-        {PROOF.map((panel) => (
-          <div key={panel.title} className="rounded-xl bg-white p-5 sm:p-6">
-            <h3 className="text-[1.0625rem] text-arang">{panel.title}</h3>
-            <div className="mt-5 grid grid-cols-2 gap-4">
-              {panel.items.map((it) => (
-                <div key={it.big} className="rounded-lg bg-pasir/70 p-4 sm:p-5">
-                  <p className="text-[2rem] font-normal leading-none tracking-[-0.03em] text-emas-ink sm:text-[2.75rem]">
-                    {it.big}
-                  </p>
-                  <p className="mt-3 text-sm leading-snug text-abu">{it.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-/* ── Dengan vs tanpa (Block "With / Without") ── */
+/* ── 5. Keunggulan / Kenapa Kami berfoto lapangan + perbandingan + kalkulator ── */
 const COMPARE_ROWS = [
   "Gambar rancangan sebelum pekerjaan dimulai",
   "RAB rinci per item pekerjaan sebelum DP",
@@ -279,163 +385,354 @@ const COMPARE_ROWS = [
   "Garansi tertulis setelah serah terima",
 ];
 
-function Compare() {
+function WhyUs({ pricing }: { pricing: PricingSettings }) {
   return (
-    <Section id="transparansi">
-      <SectionHeading title="Kenapa pemilik rumah memilih Nandara Build" />
-      <div className="mx-auto mt-10 max-w-[44rem]">
-        <table className="w-full text-left">
-          <caption className="sr-only">
-            Perbandingan Nandara Build dengan borongan tanpa dokumen
-          </caption>
-          <thead>
-            <tr className="text-center text-[0.9375rem] text-arang">
-              <th scope="col" className="w-full" />
-              <th scope="col" className="px-3 pb-4 font-normal leading-tight sm:px-6">
-                Nandara
-                <br />
-                Build
-              </th>
-              <th scope="col" className="px-3 pb-4 font-normal leading-tight sm:px-6">
-                Borongan tanpa
-                <br />
-                dokumen
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {COMPARE_ROWS.map((row) => (
-              <tr key={row} className="border-t border-batu">
-                <th scope="row" className="py-4 pr-4 text-[0.9375rem] font-normal text-beton">
-                  {row}
-                </th>
-                <td className="text-center">
-                  <Check className="mx-auto h-5 w-5 text-emas-ink" aria-label="Ya" />
-                </td>
-                <td className="text-center">
-                  <X className="mx-auto h-5 w-5 text-abu" aria-label="Tidak" />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <Section id="keunggulan" className="bg-kapur">
+      <DraftingRule label="Kenapa Nandara Build" meta="Standar Lapangan" />
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
+        {/* Foto lapangan dominan + kartu catatan SPK */}
+        <div className="flex flex-col gap-5">
+          <div className="relative flex-1 overflow-hidden rounded-sharp border border-garis bg-arang">
+            <Photo
+              image={IMAGES.processSite}
+              alt="Proses pengerjaan konstruksi di lapangan oleh tim Nandara Build"
+              sizes="(min-width: 1024px) 640px, 95vw"
+              className="h-full min-h-[300px] w-full object-cover"
+            />
+            <div className="border-t border-kapur/15 bg-arang p-5 text-kapur sm:p-6">
+              <span className="label-mono text-emas">Komitmen Kontrak</span>
+              <p className="mt-2 text-base font-semibold leading-snug text-kapur">
+                Banyak pembengkakan biaya bermula dari kesepakatan lisan. Di Nandara Build, seluruh
+                volume, merek material, dan jadwal dikunci tertulis sebelum pekerjaan dimulai.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <ArchitecturalCard tone="sand" padding="none" className="overflow-hidden">
+              <Photo
+                image={IMAGES.detailMaterial}
+                alt="Detail material bangunan dan kerapian finishing Nandara Build"
+                sizes="(min-width: 640px) 300px, 95vw"
+                className="aspect-[16/10] w-full object-cover"
+              />
+              <div className="p-4">
+                <p className="text-sm font-bold uppercase tracking-[0.04em] text-arang">
+                  Material Sesuai SPK
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-beton">
+                  Merek dan mutu material tercantum jelas di dokumen RAB.
+                </p>
+              </div>
+            </ArchitecturalCard>
+
+            <ArchitecturalCard tone="sand" padding="none" className="overflow-hidden">
+              <Photo
+                image={IMAGES.interiorSpace}
+                alt="Ruang interior rumah tinggal hasil pengerjaan Nandara Build"
+                sizes="(min-width: 640px) 300px, 95vw"
+                className="aspect-[16/10] w-full object-cover"
+              />
+              <div className="p-4">
+                <p className="text-sm font-bold uppercase tracking-[0.04em] text-arang">
+                  Rapi Hingga Serah Kunci
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-beton">
+                  Pekerjaan dipantau berkala sampai pengecekan akhir dan garansi.
+                </p>
+              </div>
+            </ArchitecturalCard>
+          </div>
+        </div>
+
+        {/* Panel gelap daftar keunggulan faktual */}
+        <ArchitecturalCard
+          tone="dark"
+          accentEdge="top"
+          accentColor="emas"
+          padding="lg"
+          className="flex flex-col justify-between"
+        >
+          <div>
+            <DisplayHeading as="h2" size="section" tone="dark">
+              Kontraktor Tegas, Rapi, &amp; Bisa Diperiksa
+            </DisplayHeading>
+            <p className="mt-4 text-[0.9375rem] leading-relaxed text-kapur/80">
+              Kepercayaan dibangun dari dokumen kerja yang terbuka, bukan sekadar janji harga murah
+              di awal.
+            </p>
+
+            <ul className="mt-8 divide-y divide-kapur/15 border-y border-kapur/15">
+              {REASONS.map((r) => (
+                <li key={r.title} className="py-4">
+                  <p className="text-base font-bold text-kapur">{r.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-kapur/75">{r.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <GoldButton href={waLink("konsultasi & survei gratis")}>Konsultasi Gratis</GoldButton>
+            <OutlineButton href="/proses" tone="dark">
+              Pelajari Isi SPK
+            </OutlineButton>
+          </div>
+        </ArchitecturalCard>
+      </div>
+
+      {/* Tabel perbandingan transparansi */}
+      <ArchitecturalCard tone="light" padding="lg" className="mt-10 bg-white">
+        <div id="transparansi" className="scroll-mt-24">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span className="label-mono text-emas-ink">Perbandingan Standar Kerja</span>
+              <h3 className="type-heading mt-2 uppercase text-arang">
+                Nandara Build vs Borongan Tanpa Dokumen
+              </h3>
+            </div>
+            <TextLink href="/proses#transparansi">Lihat contoh rincian RAB</TextLink>
+          </div>
+
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full text-left">
+              <caption className="sr-only">
+                Perbandingan Nandara Build dengan borongan tanpa dokumen
+              </caption>
+              <thead>
+                <tr className="border-b border-arang text-center text-xs font-bold uppercase tracking-[0.08em] text-arang">
+                  <th scope="col" className="w-full pb-3 text-left">
+                    Standar Pekerjaan
+                  </th>
+                  <th scope="col" className="whitespace-nowrap px-4 pb-3 text-emas-ink sm:px-6">
+                    Nandara Build
+                  </th>
+                  <th scope="col" className="whitespace-nowrap px-4 pb-3 text-abu sm:px-6">
+                    Borongan Biasa
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE_ROWS.map((row) => (
+                  <tr key={row} className="border-t border-garis">
+                    <th scope="row" className="py-3.5 pr-4 text-[0.9375rem] font-medium text-beton">
+                      {row}
+                    </th>
+                    <td className="text-center">
+                      <Check className="mx-auto h-5 w-5 text-emas-ink" aria-label="Ya" />
+                    </td>
+                    <td className="text-center">
+                      <X className="mx-auto h-5 w-5 text-abu" aria-label="Tidak" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </ArchitecturalCard>
+
+      {/* Kalkulator estimasi biaya awal */}
+      <div id="estimasi" className="mt-14 scroll-mt-24">
+        <DraftingRule label="Estimasi Awal" meta="Kisaran Pasar" />
+        <div className="mt-6 max-w-2xl">
+          <DisplayHeading as="h2" size="section">
+            Hitung Perkiraan Biayanya
+          </DisplayHeading>
+          <p className="type-body-lead mt-3 text-beton">
+            Kisaran umum pasar untuk gambaran awal. Angka pasti untuk rumah Anda keluar dari RAB
+            setelah survei gratis.
+          </p>
+        </div>
+        <div className="mt-8">
+          <Estimator pricing={pricing} />
+        </div>
       </div>
     </Section>
   );
 }
 
-/* ── Panel perlindungan (Block "Protections") ── */
-const PROTECTIONS = [
-  { title: "Harga terkunci", body: "Nilai kontrak sesuai RAB, tertulis di SPK." },
-  {
-    title: "Pembayaran sesuai progres",
-    body: "Termin dibayar bertahap mengikuti pekerjaan yang selesai.",
-  },
-  { title: "Garansi tertulis", body: "Berlaku setelah serah terima, tercantum di SPK." },
-  { title: "Laporan progres", body: "Anda tahu posisi pekerjaan tanpa harus selalu ke lokasi." },
-];
+/* ── 6. Portofolio pilihan full-bleed (hanya foto proyek publik di situs/database) ── */
+function FeaturedProjects({ projects }: { projects: Project[] }) {
+  const fallbackShots = [
+    {
+      image: IMAGES.heroVilla,
+      title: "Pembangunan Rumah Tinggal",
+      meta: "Konstruksi Baru · Jawa Timur",
+    },
+    {
+      image: IMAGES.interiorSpace,
+      title: "Penataan Interior & Pencahayaan",
+      meta: "Interior & Renovasi · Jawa Timur",
+    },
+    {
+      image: IMAGES.processSite,
+      title: "Pelaksanaan Struktur Lapangan",
+      meta: "Konstruksi · Jawa Timur",
+    },
+  ];
 
-function Protection() {
   return (
-    <Section inner="px-5 py-10 sm:px-8 md:py-14">
-      <div className="grid gap-8 rounded-xl bg-pasir px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-2 lg:items-center lg:gap-14">
-        <div>
-          <h2 className="text-[1.75rem] font-normal leading-tight tracking-[-0.02em] text-arang sm:text-[2rem]">
-            Tenang dengan perlindungan SPK resmi
-          </h2>
-          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-abu">
-            Banyak biaya membengkak bermula dari kesepakatan yang tidak tertulis. Di Nandara Build,
-            semuanya tertulis sebelum pekerjaan dimulai.
-          </p>
-          <OutlineButton href="/proses" className="mt-6 bg-batu hover:bg-[#cfc3ae]">
-            Pelajari isi SPK
+    <section id="portofolio" className="scroll-mt-20 border-t border-garis bg-arang text-kapur">
+      <div className="px-5 pb-10 pt-16 sm:px-8 md:pt-24">
+        <DraftingRule tone="dark" label="Portofolio Pilihan" meta="Dokumentasi Asli" />
+        <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <DisplayHeading as="h2" size="section" tone="dark">
+              Hasil Pekerjaan Di Lapangan
+            </DisplayHeading>
+            <p className="type-body-lead mt-4 text-kapur/80">
+              Dokumentasi asli proyek pembangunan dan renovasi rumah tinggal yang dikerjakan tim
+              Nandara Build.
+            </p>
+          </div>
+          <OutlineButton
+            href="/portofolio"
+            tone="dark"
+            className="shrink-0 self-start md:self-auto"
+          >
+            Lihat Semua Proyek
           </OutlineButton>
         </div>
-        <ul>
-          {PROTECTIONS.map((p) => (
-            <li
-              key={p.title}
-              className="border-b border-batu py-4 first:pt-0 last:border-0 last:pb-0"
+      </div>
+
+      {projects.length > 0 ? (
+        <div className="grid border-t border-kapur/15 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.slice(0, 6).map((project, i) => {
+            const cover = coverImage(project);
+            const meta = [project.jenis, project.kota].filter(Boolean).join(" · ");
+            return (
+              <Link
+                key={project.id}
+                to="/portofolio/$slug"
+                params={{ slug: project.slug }}
+                className={[
+                  "group relative block overflow-hidden border-kapur/15 bg-beton focus-visible:outline-offset-[-2px]",
+                  i > 0 ? "border-t sm:border-t-0" : "",
+                  i % 2 === 1 ? "sm:border-l" : "",
+                  i >= 2 ? "sm:border-t" : "",
+                  i % 3 !== 0 ? "lg:border-l" : "lg:border-l-0",
+                  i >= 3 ? "lg:border-t" : "lg:border-t-0",
+                ].join(" ")}
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden">
+                  {cover ? (
+                    <img
+                      src={mediaUrl(cover.id, 800)}
+                      srcSet={`${mediaUrl(cover.id, 800)} 800w, ${mediaUrl(cover.id, 1200)} 1200w`}
+                      sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw"
+                      alt={cover.alt || project.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-beton" />
+                  )}
+                </div>
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgb(28_26_23/0.9)_100%)]" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+                  <div className="min-w-0">
+                    {meta ? <p className="label-mono text-emas">{meta}</p> : null}
+                    <h3 className="mt-1.5 text-lg font-bold leading-snug text-kapur group-hover:text-emas-muda sm:text-xl">
+                      {project.title}
+                    </h3>
+                  </div>
+                  <span
+                    aria-hidden
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-sharp border border-kapur/35 bg-arang/80 text-kapur transition-colors group-hover:border-emas group-hover:bg-emas group-hover:text-arang"
+                  >
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="grid border-t border-kapur/15 md:grid-cols-3">
+          {fallbackShots.map((shot, i) => (
+            <Link
+              key={shot.title}
+              to="/portofolio"
+              className={[
+                "group relative block overflow-hidden border-kapur/15 bg-beton",
+                i > 0 ? "border-t md:border-l md:border-t-0" : "",
+              ].join(" ")}
             >
-              <p className="text-[1.0625rem] text-arang">{p.title}</p>
-              <p className="mt-1 text-[0.9375rem] text-abu">{p.body}</p>
-            </li>
+              <Photo
+                image={shot.image}
+                alt={shot.title}
+                sizes="(min-width: 768px) 34vw, 100vw"
+                className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgb(28_26_23/0.9)_100%)]" />
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                <p className="label-mono text-emas">{shot.meta}</p>
+                <h3 className="mt-1.5 text-lg font-bold text-kapur group-hover:text-emas-muda">
+                  {shot.title}
+                </h3>
+              </div>
+            </Link>
           ))}
-        </ul>
-      </div>
-    </Section>
+        </div>
+      )}
+    </section>
   );
 }
 
-function Estimate({ pricing }: { pricing: PricingSettings }) {
-  return (
-    <Section id="estimasi">
-      <SectionHeading
-        title="Hitung perkiraan biayanya"
-        intro="Kisaran umum pasar untuk gambaran awal. Angka pasti untuk rumah Anda keluar dari RAB setelah survei gratis."
-      />
-      <div className="mt-10">
-        <Estimator pricing={pricing} />
-      </div>
-    </Section>
-  );
-}
-
-/* ── Proyek pilihan (tampil bila ada proyek di admin) ── */
-function FeaturedProjects({ projects }: { projects: Project[] }) {
-  if (projects.length === 0) return null;
-  return (
-    <Section id="portofolio">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <SectionHeading title="Proyek pilihan" />
-        <OutlineButton href="/portofolio" className="self-start md:self-auto">
-          Lihat semua proyek
-        </OutlineButton>
-      </div>
-      <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.slice(0, 3).map((p) => (
-          <ProjectCard key={p.id} project={p} />
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-/* ── Testimoni (HDR "A premier experience"), dari admin ── */
+/* ── 7. Testimoni (hanya tampil bila ada data asli dari admin) ── */
 function Testimonials({ items }: { items: Testimonial[] }) {
   if (items.length === 0) return null;
   return (
-    <Section id="testimoni" className="bg-white">
-      <CenteredTitle>Kata klien kami</CenteredTitle>
-      <div className="mx-auto mt-12 grid max-w-[1120px] gap-10 md:grid-cols-3">
+    <Section id="testimoni" className="bg-kapur">
+      <DraftingRule label="Testimoni Klien" meta="Pengalaman Nyata" />
+      <DisplayHeading as="h2" size="section" className="mt-8">
+        Kata Pemilik Rumah Yang Sudah Bekerja Sama
+      </DisplayHeading>
+
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
         {items.slice(0, 6).map((t) => (
-          <figure key={t.id}>
+          <ArchitecturalCard
+            key={t.id}
+            as="article"
+            tone="light"
+            accentEdge="top"
+            accentColor="emas"
+            padding="md"
+            className="flex flex-col justify-between bg-white"
+          >
             <blockquote className="text-[0.9375rem] leading-relaxed text-beton">
               “{t.kutipan}”
             </blockquote>
-            <figcaption className="mt-3 text-sm text-abu">
-              — {[t.nama, t.kota].filter(Boolean).join(", ")}
-              {t.proyek ? ` · ${t.proyek}` : ""}
-            </figcaption>
-          </figure>
+            <div className="mt-6 border-t border-garis pt-4">
+              <p className="text-sm font-bold text-arang">
+                {[t.nama, t.kota].filter(Boolean).join(", ")}
+              </p>
+              {t.proyek ? <p className="label-mono mt-1 text-emas-ink">{t.proyek}</p> : null}
+            </div>
+          </ArchitecturalCard>
         ))}
       </div>
     </Section>
   );
 }
 
-/* ── Panduan terbaru (tampil bila ada artikel) ── */
+/* ── Panduan terbaru (tampil bila ada artikel terbit) ── */
 function LatestArticles({ articles }: { articles: Article[] }) {
   if (articles.length === 0) return null;
   return (
-    <Section id="artikel">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <SectionHeading title="Panduan terbaru" />
-        <OutlineButton href="/artikel" className="self-start md:self-auto">
-          Semua artikel
+    <Section id="artikel" className="bg-pasir">
+      <DraftingRule label="Panduan Bangun" meta="Artikel Terbaru" />
+      <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <DisplayHeading as="h2" size="section">
+          Panduan Sebelum Membangun
+        </DisplayHeading>
+        <OutlineButton href="/artikel" className="shrink-0 self-start md:self-auto">
+          Semua Artikel
         </OutlineButton>
       </div>
-      <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {articles.slice(0, 3).map((a) => (
           <ArticleCard key={a.id} article={a} />
         ))}
@@ -444,65 +741,72 @@ function LatestArticles({ articles }: { articles: Article[] }) {
   );
 }
 
-/* ── Banner foto penuh (HDR "Ready to start building?") ── */
-function PhotoCta() {
-  return (
-    <section className="relative isolate overflow-hidden border-t border-garis">
-      <Photo
-        image={IMAGES.interiorSpace}
-        sizes="100vw"
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 -z-10 bg-arang/55" />
-      <div className="px-5 py-20 text-center sm:px-8 md:py-28">
-        <h2 className="text-[1.75rem] font-normal uppercase tracking-[0.01em] text-kapur sm:text-[2.5rem]">
-          Siap mulai membangun?
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-kapur/85 sm:text-base">
-          Ceritakan rencana Anda. Kami jadwalkan survei ke lokasi, gratis dan tanpa kewajiban.
-        </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <GoldButton href={waLink("konsultasi & survei gratis")}>Chat WhatsApp</GoldButton>
-          <GhostButton href="/kontak">Isi form survei</GhostButton>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── FAQ (Block): judul kiri, daftar kanan ── */
+/* ── FAQ (mempertahankan konsistensi JSON-LD FAQPage) ── */
 function Faq() {
   return (
-    <Section id="faq">
-      <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16">
-        <h2 className="text-[1.875rem] font-normal leading-tight tracking-[-0.02em] text-arang sm:text-[2.375rem] lg:pl-6">
-          Pertanyaan yang sering diajukan
-        </h2>
+    <Section id="faq" className="bg-kapur">
+      <DraftingRule label="Tanya Jawab" meta="FAQ" />
+      <div className="mt-8 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-16">
+        <div>
+          <DisplayHeading as="h2" size="section">
+            Pertanyaan Yang Sering Diajukan
+          </DisplayHeading>
+          <p className="mt-4 text-[0.9375rem] leading-relaxed text-beton">
+            Masih ada hal yang ingin ditanyakan soal survei, RAB, atau sistem kontrak? Hubungi tim
+            kami langsung lewat WhatsApp.
+          </p>
+        </div>
         <FaqList />
       </div>
     </Section>
   );
 }
 
-/* ── Ajakan penutup (Block "Renovate confidently") ── */
+/* ── 8. CTA Penutup Konsultasi Gratis (keras, foto penuh, dual CTA) ── */
 function ClosingCta() {
   return (
-    <Section id="mulai" className="text-center">
-      <h2 className="text-[1.875rem] font-normal tracking-[-0.02em] text-arang sm:text-[2.375rem]">
-        Bangun dengan tenang
-      </h2>
-      <ul className="mt-6 flex flex-col items-center justify-center gap-3 text-[0.9375rem] text-abu sm:flex-row sm:gap-8">
-        {["Survei gratis", "RAB rinci sebelum DP", "Garansi tertulis"].map((t) => (
-          <li key={t} className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-emas-ink" aria-hidden />
-            {t}
-          </li>
-        ))}
-      </ul>
-      <GoldButton href={waLink("konsultasi & survei gratis")} className="mt-8">
-        Konsultasi Gratis
-      </GoldButton>
-    </Section>
+    <section
+      id="mulai"
+      className="relative isolate overflow-hidden border-t border-garis bg-arang text-kapur"
+    >
+      <Photo
+        image={IMAGES.interiorSpace}
+        alt="Interior rumah hasil pengerjaan Nandara Build"
+        sizes="100vw"
+        className="absolute inset-0 -z-10 h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 -z-10 bg-arang/80" />
+
+      <div className="px-5 py-20 sm:px-8 md:py-28">
+        <DraftingRule tone="dark" label="Mulai Proyek Anda" meta="Survei Gratis" />
+
+        <div className="mx-auto mt-10 max-w-3xl text-center">
+          <DisplayHeading as="h2" size="section" tone="dark">
+            Siap Bangun Atau Renovasi <span className="text-emas">Dengan Tenang?</span>
+          </DisplayHeading>
+          <p className="type-body-lead mx-auto mt-5 max-w-xl text-kapur/85">
+            Ceritakan rencana rumah Anda. Tim kami siap menjadwalkan survei ke lokasi, gratis dan
+            tanpa kewajiban lanjut.
+          </p>
+
+          <ul className="mt-7 flex flex-col items-center justify-center gap-3 text-sm font-medium text-kapur/90 sm:flex-row sm:gap-8">
+            {["Survei gratis", "RAB rinci sebelum DP", "Garansi tertulis di SPK"].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-emas" aria-hidden />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <GoldButton href={waLink("konsultasi & survei gratis")}>
+              Konsultasi Gratis via WhatsApp
+            </GoldButton>
+            <GhostButton href="/kontak">Isi Form Survei</GhostButton>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -511,15 +815,12 @@ function Index() {
   return (
     <>
       <Hero />
+      <KeyStats projectCount={projects.length} />
+      <ServicesSection />
       <HowItWorks />
-      <Services />
+      <WhyUs pricing={pricing} />
       <FeaturedProjects projects={projects} />
-      <Proof />
-      <Compare />
-      <Protection />
-      <Estimate pricing={pricing} />
       <Testimonials items={testimonials} />
-      <PhotoCta />
       <LatestArticles articles={articles} />
       <Faq />
       <ClosingCta />

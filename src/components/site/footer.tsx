@@ -7,7 +7,7 @@ import { Wordmark } from "./header";
 import { DraftingRule } from "./nandara";
 import { WhatsAppIcon } from "./whatsapp-float";
 
-/** Footer gelap (HDR) dengan kalimat mono di kiri (Block) dan garis pemisah gambar kerja. */
+/** Footer gelap dengan deskripsi Plus Jakarta Sans dan garis pemisah gambar kerja. */
 export function Footer() {
   const year = new Date().getFullYear();
   return (
@@ -16,7 +16,7 @@ export function Footer() {
         <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <Wordmark size="lg" tone="dark" />
-            <p className="mt-6 max-w-sm font-mono text-sm leading-relaxed text-kapur/80">
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-kapur/80">
               {SITE.headline}. RAB rinci dan SPK resmi sebelum DP, survei gratis. Melayani{" "}
               {SITE.area}.
             </p>
@@ -53,7 +53,7 @@ export function Footer() {
                   className="inline-flex items-center gap-2 text-kapur/80 transition-colors hover:text-emas"
                 >
                   <WhatsAppIcon className="h-4 w-4" />
-                  <span className="font-mono">{CONTACT.whatsappDisplay}</span>
+                  <span className="tabular font-mono">{CONTACT.whatsappDisplay}</span>
                 </a>
               </li>
               <li>
