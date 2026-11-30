@@ -14,6 +14,7 @@ import {
   type Role,
 } from "@/lib/roles";
 import { cn } from "@/lib/utils";
+import { WORKSPACE_ACCESS, WS_LABEL } from "@/lib/workspace";
 
 import { Btn, Field, inputCls } from "./ui";
 
@@ -341,6 +342,8 @@ function RoleMatrix() {
               {visibleTabs(r)
                 .map((t) => {
                   const a = ROLE_ACCESS[r][t];
+                  if (t === "workspace")
+                    return `Workspace: ${WORKSPACE_ACCESS[r].map((w) => WS_LABEL[w].toLowerCase()).join(", ")}`;
                   return `${TAB_LABEL[t]}${a === "lihat" ? " (lihat)" : a === "termin" ? " (termin saja)" : ""}`;
                 })
                 .join(" · ")}

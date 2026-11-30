@@ -8,6 +8,7 @@ import { ClientProjectsAdmin } from "@/components/admin/client-projects-admin";
 import { PricingAdmin } from "@/components/admin/pricing-admin";
 import { ProjectsAdmin } from "@/components/admin/projects-admin";
 import { TestimonialsAdmin } from "@/components/admin/testimonials-admin";
+import { Workspace } from "@/components/admin/workspace";
 
 import { Wordmark } from "@/components/site/header";
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
@@ -19,6 +20,8 @@ import type { PricingSettings } from "@/lib/pricing";
 import type { ClientProject } from "@/lib/portal-types";
 import { adminListClientProjects } from "@/lib/portal.functions";
 import { adminListUsers } from "@/lib/accounts.functions";
+import type { WorkspaceData } from "@/lib/workspace";
+import { getWorkspace } from "@/lib/workspace.functions";
 import { adminLogin, adminLogout, adminUpdateLead, getAdminState } from "@/lib/leads.functions";
 import {
   ROLE_LABEL,
@@ -110,6 +113,15 @@ function AdminTabs({
   const newLeads = leads.filter((l) => l.status === "baru").length;
   const [tab, setTab] = useState<Tab>(TABS[0]?.id ?? "leads");
   const [users, setUsers] = useState<AdminUser[] | null>(null);
+  const [workspace, setWorkspace] = useState<WorkspaceData | null>(null);
+
+  useEffect(() => {
+    if (tab !== "workspace") return;
+    // Selalu ambil ulang agar ringkasan lintas proyek terkini.
+    getWorkspace()
+      .then(setWorkspace)
+      .catch(() => setLoadError("Gagal memuat workspace."));
+  }, [tab]);
   const [content, setContent] = useState<{
     projects: Project[];
     testimonials: Testimonial[];
@@ -198,6 +210,16 @@ function AdminTabs({
       {tab === "leads" && (
         <Dashboard leads={leads} setLeads={setLeads} storage={storage} readOnly={ro("leads")} />
       )}
+      {tab === "workspace" &&
+        (workspace ? (
+          <Workspace data={workspace} />
+        ) : loadError ? (
+          <p className="text-danger">{loadError}</p>
+        ) : (
+          <p className="flex items-center gap-2 text-abu">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memuat…
+          </p>
+        ))}
       {tab === "akun" &&
         (users ? (
           <AccountsAdmin items={users} onChange={setUsers} meId={me.id} readOnly={ro("akun")} />

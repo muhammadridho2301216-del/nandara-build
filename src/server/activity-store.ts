@@ -19,6 +19,22 @@ type NewEntry = Omit<ActivityEntry, "id" | "createdAt">;
 interface ActivityStore {
   append(entries: NewEntry[]): Promise<void>;
   listByProject(projectId: string, limit?: number): Promise<ActivityEntry[]>;
+  /** Aktivitas terbaru lintas proyek untuk feed workspace (FR-W13). */
+  listRecent(aksi: ActivityEntry["aksi"][], limit: number): Promise<ActivityEntry[]>;
+}
+
+function fromRow(row: Record<string, unknown>): ActivityEntry {
+  return {
+    id: String(row["$id"]),
+    createdAt: String(row["$createdAt"]),
+    projectId: String(row["projectId"]),
+    projectJudul: String(row["projectJudul"] ?? ""),
+    aksi: row["aksi"] as ActivityEntry["aksi"],
+    ringkasan: String(row["ringkasan"] ?? ""),
+    actorNama: String(row["actorNama"] ?? ""),
+    actorUsername: String(row["actorUsername"] ?? ""),
+    actorRole: row["actorRole"] as ActivityEntry["actorRole"],
+  };
 }
 
 function appwriteStore(): ActivityStore {
@@ -35,26 +51,21 @@ function appwriteStore(): ActivityStore {
       // Berurutan agar urutan waktu ($createdAt) sama dengan urutan perubahan.
       for (const e of entries) await db.createRow(dbId, table, ID.unique(), e);
     },
+    async listRecent(aksi, limit) {
+      const res = await db.listRows(dbId, table, [
+        Query.equal("aksi", aksi),
+        Query.orderDesc("$createdAt"),
+        Query.limit(limit),
+      ]);
+      return res.rows.map((r) => fromRow(r as unknown as Record<string, unknown>));
+    },
     async listByProject(projectId, limit = 200) {
       const res = await db.listRows(dbId, table, [
         Query.equal("projectId", projectId),
         Query.orderDesc("$createdAt"),
         Query.limit(limit),
       ]);
-      return res.rows.map((r) => {
-        const row = r as unknown as Record<string, unknown>;
-        return {
-          id: String(row["$id"]),
-          createdAt: String(row["$createdAt"]),
-          projectId: String(row["projectId"]),
-          projectJudul: String(row["projectJudul"] ?? ""),
-          aksi: row["aksi"] as ActivityEntry["aksi"],
-          ringkasan: String(row["ringkasan"] ?? ""),
-          actorNama: String(row["actorNama"] ?? ""),
-          actorUsername: String(row["actorUsername"] ?? ""),
-          actorRole: row["actorRole"] as ActivityEntry["actorRole"],
-        };
-      });
+      return res.rows.map((r) => fromRow(r as unknown as Record<string, unknown>));
     },
   };
 }
@@ -88,6 +99,11 @@ function localStore(): ActivityStore {
         await writeFile(tmp, JSON.stringify(all, null, 2), "utf8");
         await rename(tmp, file);
       }),
+    listRecent: async (aksi, limit) =>
+      (await readAll())
+        .filter((e) => aksi.includes(e.aksi))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, limit),
     listByProject: async (projectId, limit = 200) =>
       (await readAll())
         .filter((e) => e.projectId === projectId)

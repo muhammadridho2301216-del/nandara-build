@@ -238,6 +238,10 @@ await step(`tabel "${activityTable}"`, () =>
   await step("index log per proyek", () =>
     db.createIndex(databaseId, activityTable, "idx_project", TablesDBIndexType.Key, ["projectId"]),
   );
+  // Feed workspace (FR-W13): aktivitas terbaru lintas proyek per jenis aksi.
+  await step("index log per aksi", () =>
+    db.createIndex(databaseId, activityTable, "idx_aksi", TablesDBIndexType.Key, ["aksi"]),
+  );
 }
 
 /* ── Komentar per foto/video galeri (FR-W4) ── */

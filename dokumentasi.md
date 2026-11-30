@@ -262,6 +262,27 @@ Foto dikompres **di browser** (WebP, maks 2000 px) sebelum diunggah (`components
 
 ---
 
+### 6.9 Workspace gabungan (FR-W9–W14)
+
+Tab **Workspace** di `/admin` — internal, tidak pernah dibuka ke klien (sesi portal tidak berlaku). Data dihitung di server (`lib/workspace.functions.ts`, logika murni di `lib/workspace.ts`) dan **hanya bagian yang boleh dilihat jabatan yang dikirim** (`WORKSPACE_ACCESS`, PRD 19.3):
+
+| Jabatan                        | Bagian                                                    |
+| ------------------------------ | --------------------------------------------------------- |
+| Owner, Direktur, akun bersama  | Semua (Direktur + akun bersama juga mencatat izin tayang) |
+| Keuangan                       | Ringkasan termin                                          |
+| Project Manager                | Proyek aktif (+ indikator telat), Kalender & beban tim    |
+| Marketing, Sosial Media/Konten | Arsip proyek selesai (read-only, tanpa nama klien)        |
+| Admin website                  | — (tab tidak tampil)                                      |
+
+- **FR-W9 Proyek aktif**: status ≠ selesai; progres, tahapan berjalan (x/y selesai), target, **PM penanggung jawab** (field baru `pmId` → akun berjabatan PM, dipilih di editor proyek) & **tim lapangan** (field baru `tim`).
+- **FR-W10 Indikator**: rencana = linier dari `mulai` ke `target`; selisih aktual−rencana. Hijau: tertinggal < 5 poin; kuning 5–15; merah > 15 atau target lewat & belum 100%; abu = jadwal belum diisi. Diurutkan yang paling perlu perhatian di atas.
+- **FR-W11 Termin**: tanggal termin = jatuh tempo. Kelas: sudah masuk (lunas), menunggak (belum lunas & tanggal lewat, + jumlah hari), jatuh tempo (ditagih / hari ini), belum jatuh tempo. Total, daftar tindak lanjut, dan rekap per proyek (nilai kontrak, masuk, sisa).
+- **FR-W12 Kalender**: garis waktu 6 bulan (bulan lalu s.d. +4) per proyek aktif berwarna indikator + garis hari ini; jumlah proyek aktif per tim lapangan & per PM.
+- **FR-W13 Feed**: 12 foto galeri terbaru dari proyek aktif + 25 aktivitas terbaru (progres, unggah media, laporan, komentar) dari `activity_log` (`listRecent`).
+- **FR-W14 Arsip**: proyek selesai — periode, jumlah foto/video/panorama, sampel foto, status **izin tertulis Direktur** untuk tayang publik (`izinTayang`: tanggal, nomor/keterangan surat, pencatat; hanya Direktur yang mencatat/mencabut, tercatat di log; tidak bisa diubah lewat form proyek). Banner aturan: bahan proyek klien hanya tayang publik dengan izin tertulis Direktur. Tidak ada yang dipublikasikan otomatis. Jabatan arsip boleh membuka foto/video/panorama proyek **selesai** lewat `/api/portal/file/:id` — bukan dokumen (RAB/SPK) dan bukan proyek berjalan.
+
+---
+
 ## 7. Data & penyimpanan
 
 Pilihan backend otomatis di runtime:
@@ -280,7 +301,7 @@ Database `nandara` (semua tabel **tanpa izin publik**, hanya diakses server via 
 | `testimonials`    | nama, kota, proyek, kutipan, published, urutan                                                                                                                 |                                |
 | `articles`        | slug, title, kategori, ringkasan, isi (text), cover, tanggal, published, urutan                                                                                |                                |
 | `settings`        | value (text JSON)                                                                                                                                              | row id = kunci, mis. `pricing` |
-| `client_projects` | kode (unik), data (text JSON seluruh proyek, termasuk `pekerjaan[]` berbobot, `progres` hasil hitungan, `galeri[]`, `tur`)                                     | portal klien                   |
+| `client_projects` | kode (unik), data (text JSON seluruh proyek, termasuk `pekerjaan[]` berbobot, `progres` hasil hitungan, `galeri[]`, `tur`, `pmId`, `tim`, `izinTayang`)        | portal klien                   |
 | `media_comments`  | projectId (index), mediaId, parentId, penulis (enum klien/tim), penulisNama, penulisRole, penulisUsername, isi, lampiranId (index), lampiranNama, lampiranMime | komentar media (FR-W4)         |
 | `activity_log`    | projectId (index), projectJudul, aksi (enum), ringkasan, actorNama, actorUsername, actorRole                                                                   | log aktivitas (FR-W8)          |
 | `admin_users`     | username (unik), nama, role (enum 7 jabatan), passwordHash (scrypt), aktif, sessionVersion                                                                     | akun admin (FR-A11)            |

@@ -6,6 +6,7 @@ import { z } from "zod";
 
 export const STAGE_STATUS = ["belum", "berjalan", "selesai"] as const;
 export const PAY_STATUS = ["belum", "ditagih", "lunas"] as const;
+export type PayStatus = (typeof PAY_STATUS)[number];
 export const PROJECT_STATUS = ["persiapan", "berjalan", "selesai"] as const;
 export const DOC_TYPES = ["RAB", "SPK", "Gambar kerja", "Berita acara", "Lainnya"] as const;
 
@@ -290,6 +291,10 @@ export const clientProjectSchema = z
     mulai: dateStr,
     target: dateStr,
     nilaiKontrak: z.number().int().min(0).max(100_000_000_000),
+    /** Akun Project Manager penanggung jawab (id admin_users), kosong = belum ditentukan. */
+    pmId: z.string().max(64).default(""),
+    /** Nama tim lapangan, mis. "Tim Pak Slamet" — untuk beban tim (FR-W12). */
+    tim: z.string().trim().max(80).default(""),
     /** Progres fisik berbobot: pekerjaan → sub-pekerjaan (FR-W1). */
     pekerjaan: z.array(pekerjaanSchema).max(60),
     status: z.enum(PROJECT_STATUS),
@@ -355,7 +360,12 @@ export const clientProjectSchema = z
   });
 
 export type ClientProjectInput = z.input<typeof clientProjectSchema>;
+/** Catatan izin tertulis Direktur untuk menayangkan bahan proyek ke publik (FR-W14). */
+export type IzinTayang = { tanggal: string; catatan: string; oleh: string };
+
 export type ClientProject = z.output<typeof clientProjectSchema> & {
+  /** Hanya diubah lewat workspace arsip oleh Direktur; tidak pernah dari form proyek. */
+  izinTayang?: IzinTayang | null;
   /** % kumulatif proyek, dihitung server dari `pekerjaan` (2 desimal). Bukan isian manual. */
   progres: number;
   id: string;
@@ -365,7 +375,10 @@ export type ClientProject = z.output<typeof clientProjectSchema> & {
 };
 
 /** Data yang dikirim ke klien (tanpa nomor WA lengkap). */
-export type PortalView = Omit<ClientProject, "waKlien" | "aktif" | "kode">;
+export type PortalView = Omit<
+  ClientProject,
+  "waKlien" | "aktif" | "kode" | "pmId" | "tim" | "izinTayang"
+>;
 
 /** Semua id file privat yang dimiliki proyek (untuk cek izin unduh). */
 export function projectFileIds(
