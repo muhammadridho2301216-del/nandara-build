@@ -3,12 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { mediaUrl, readingMinutes, type Article } from "@/lib/content-types";
 import { formatTanggal } from "@/lib/utils";
 
-/** Kartu artikel: sampul (opsional), kategori · tanggal, judul, ringkasan. */
+/** Kartu artikel bersudut tegas: sampul (opsional), kategori · tanggal, judul, ringkasan. */
 export function ArticleCard({ article }: { article: Article }) {
   return (
-    <Link to="/artikel/$slug" params={{ slug: article.slug }} className="group flex flex-col">
+    <Link
+      to="/artikel/$slug"
+      params={{ slug: article.slug }}
+      className="group flex flex-col overflow-hidden rounded-sharp border border-garis bg-white transition-colors duration-150 hover:border-arang"
+    >
       {article.cover ? (
-        <div className="overflow-hidden rounded-lg bg-pasir">
+        <div className="overflow-hidden border-b border-garis bg-pasir">
           <img
             src={mediaUrl(article.cover, 800)}
             alt=""
@@ -17,19 +21,21 @@ export function ArticleCard({ article }: { article: Article }) {
           />
         </div>
       ) : (
-        <div className="flex aspect-[16/10] items-end rounded-lg bg-pasir p-5">
-          <span className="font-mono text-sm text-emas-ink">{article.kategori}</span>
+        <div className="flex aspect-[16/10] items-end border-b border-garis bg-pasir p-5">
+          <span className="label-mono text-emas-ink">{article.kategori}</span>
         </div>
       )}
-      <p className="mt-4 font-mono text-[0.8125rem] text-abu">
-        {article.kategori} · {formatTanggal(article.tanggal)} · {readingMinutes(article.isi)} mnt
-      </p>
-      <h3 className="mt-1 text-xl font-normal leading-snug tracking-[-0.01em] text-arang group-hover:text-emas-ink">
-        {article.title}
-      </h3>
-      <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-abu">
-        {article.ringkasan}
-      </p>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-abu">
+          {article.kategori} · {formatTanggal(article.tanggal)} · {readingMinutes(article.isi)} mnt
+        </p>
+        <h3 className="type-card-title mt-2 text-arang group-hover:text-emas-ink">
+          {article.title}
+        </h3>
+        <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-beton">
+          {article.ringkasan}
+        </p>
+      </div>
     </Link>
   );
 }

@@ -398,3 +398,8 @@ Pembaruan fondasi token dan komponen presentasi dasar agar tampilan seluruh situ
 ### 14.4 Larangan Pola Desain (Wajib)
 
 - Dilarang: gradasi pastel, bentuk blob/organik, emoji sebagai ikon, teks outline, starburst, glassmorphism (`backdrop-blur`), kata miring serif di judul, eyebrow `"01 — LABEL"`, latar grid blueprint, dan deretan kartu ikon berulang.
+
+### 14.5 Keputusan Pemilik (30 Nov 2026)
+
+- **Mono bukan untuk kalimat**: JetBrains Mono HANYA untuk label kecil uppercase, angka statistik raksasa, dan meta teknis singkat. DILARANG memakai mono untuk kalimat pernyataan, paragraf, atau judul tampil — semua kalimat memakai Plus Jakarta Sans. (Koreksi pemilik atas hero lama yang menulis kalimat pernyataan dengan `font-mono`.)
+- **Kunci zoom cubit**: situs tidak boleh bisa di-pinch-zoom. Viewport `maximum-scale=1, user-scalable=no` (`src/routes/__root.tsx`) + `touch-action: pan-x pan-y` pada `html` (`src/styles.css`). Jangan dihapus saat mengubah meta/CSS dasar.
