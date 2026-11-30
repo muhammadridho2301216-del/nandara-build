@@ -1,5 +1,14 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { CalendarDays, Download, FileText, Loader2, LogOut, MapPin } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  Circle,
+  Download,
+  FileText,
+  Loader2,
+  LogOut,
+  MapPin,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Wordmark } from "@/components/site/header";
@@ -9,6 +18,8 @@ import {
   PAY_STATUS_LABEL,
   PROJECT_STATUS_LABEL,
   STAGE_STATUS_LABEL,
+  formatPersen,
+  persenPekerjaan,
   portalFileUrl,
   type PortalView,
 } from "@/lib/portal-types";
@@ -231,9 +242,12 @@ function Dashboard({ p }: { p: PortalView }) {
 
         <div className="mt-8">
           <div className="flex items-baseline justify-between">
-            <span className="text-sm text-kapur/70">Progres keseluruhan</span>
-            <span className="tabular text-[2.5rem] font-normal leading-none tracking-[-0.03em]">
-              {p.progres}%
+            <span className="text-sm text-kapur/70">Progres fisik</span>
+            <span
+              className="tabular text-[2.5rem] font-normal leading-none tracking-[-0.03em]"
+              data-testid="progres-proyek"
+            >
+              {formatPersen(p.progres)}%
             </span>
           </div>
           <div
@@ -308,6 +322,69 @@ function Dashboard({ p }: { p: PortalView }) {
         </Card>
 
         <div className="space-y-6">
+          {p.pekerjaan.length > 0 && (
+            <Card title="Progres per pekerjaan">
+              <p className="text-sm text-abu">
+                Persen proyek dihitung dari bobot tiap pekerjaan dan sub-pekerjaan yang selesai.
+              </p>
+              <ul className="mt-3">
+                {p.pekerjaan.map((w) => {
+                  const pct = persenPekerjaan(w);
+                  return (
+                    <li key={w.id} className="border-t border-batu py-3">
+                      <details className="group">
+                        <summary className="cursor-pointer list-none">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="min-w-0 text-[0.9375rem] text-arang">{w.nama}</span>
+                            <span className="tabular shrink-0 text-[0.9375rem] text-arang">
+                              {formatPersen(pct)}%
+                            </span>
+                          </div>
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-pasir">
+                            <div className="h-full bg-emas" style={{ width: `${pct}%` }} />
+                          </div>
+                          <p className="tabular mt-1.5 text-xs text-abu">
+                            Bobot {formatPersen(w.bobot)}% dari proyek ·{" "}
+                            {w.sub.filter((x) => x.selesai).length}/{w.sub.length} selesai
+                            <span className="ml-1 group-open:hidden">· lihat rincian</span>
+                          </p>
+                        </summary>
+                        <ul className="mt-3 space-y-2">
+                          {w.sub.map((x) => (
+                            <li key={x.id} className="flex items-start gap-2 text-sm">
+                              {x.selesai ? (
+                                <Check
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-emas-ink"
+                                  aria-label="Selesai"
+                                />
+                              ) : (
+                                <Circle
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-batu"
+                                  aria-label="Belum"
+                                />
+                              )}
+                              <span
+                                className={cn(
+                                  "min-w-0 flex-1",
+                                  x.selesai ? "text-arang" : "text-abu",
+                                )}
+                              >
+                                {x.nama}
+                              </span>
+                              <span className="tabular shrink-0 text-xs text-abu">
+                                {formatPersen(x.bobot)}%
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
+
           <Card title="Tahapan pekerjaan">
             {p.tahapan.length === 0 ? (
               <p className="text-[0.9375rem] text-abu">Jadwal tahapan akan diisi tim kami.</p>

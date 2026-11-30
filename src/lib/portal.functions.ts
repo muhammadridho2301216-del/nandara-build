@@ -107,7 +107,7 @@ export const adminSaveClientProject = createServerFn({ method: "POST" })
     // Peran Keuangan: hanya bagian termin & pembayaran proyek yang sudah ada yang disimpan.
     const existing = data.id ? await s.get(data.id) : undefined;
     if (!existing) throw new Error("Tidak diizinkan");
-    const { id: _id, kode: _kode, createdAt: _c, updatedAt: _u, ...rest } = existing;
+    const { id: _id, kode: _kode, createdAt: _c, updatedAt: _u, progres: _p, ...rest } = existing;
     return s.save({ ...rest, id: existing.id, termin: data.termin });
   });
 

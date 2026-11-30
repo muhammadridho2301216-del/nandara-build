@@ -220,7 +220,9 @@ Foto dikompres **di browser** (WebP, maks 2000 px) sebelum diunggah (`components
 - Admin membuat proyek berjalan → server membuat **kode akses** 8 karakter (`XXXX-XXXX`, tanpa karakter mirip).
 - Tombol **Kirim akses** membuka WhatsApp ke klien dengan link + kode. Tombol kunci = **ganti kode** (kode lama langsung mati).
 - Klien masuk dengan **kode + 4 digit terakhir nomor WA**; maks 8 salah / 15 menit per IP.
-- Klien melihat: progres %, status, tanggal, nilai kontrak, tahapan (timeline), termin (lunas/ditagih/belum), laporan progres berfoto, dokumen (lihat/unduh).
+- **Progres fisik berbobot (FR-W1)**: proyek berisi _pekerjaan_ berbobot % proyek (total 100%), tiap pekerjaan berisi _sub-pekerjaan_ berbobot % pekerjaan (total 100%) dengan status selesai/belum. % pekerjaan = Σ bobot sub selesai; % proyek = Σ bobot pekerjaan × % pekerjaan; dihitung otomatis (2 desimal, aritmetika per 1/100 %) di `lib/portal-types.ts` (`persenPekerjaan`, `persenProyek`). `progres` tidak lagi diisi manual — server menghitung ulang setiap simpan. Total bobot ≠ 100%, atau pekerjaan tanpa sub, ditolak dengan pesan jelas (form & server, `bobotIssues`).
+- **Migrasi proyek lama**: data yang hanya punya `progres` manual dibaca sebagai satu pekerjaan "Progres sebelumnya" berbobot 100% (sub selesai = progres lama, sub "Sisa pekerjaan" = sisanya), jadi angka di portal tidak berubah. Dilakukan saat baca (`migrateLegacyProgress` di `server/portal-store.ts`), tersimpan permanen ketika proyek disimpan lagi.
+- Klien melihat: progres fisik % (2 desimal) + rincian per pekerjaan, status, tanggal, nilai kontrak, tahapan (timeline), termin (lunas/ditagih/belum), laporan progres berfoto, dokumen (lihat/unduh).
 - File klien disimpan **privat** (bucket `portal`), hanya bisa dibuka admin / klien pemilik proyek **aktif**. PDF `no-store`, foto cache 5 menit. Matikan "Akses portal klien aktif" untuk mencabut akses seketika.
 - Login tanpa OTP (tidak ada layanan WA/SMTP berbayar). Bisa ditambah OTP bila ada WhatsApp Business API.
 
@@ -274,7 +276,7 @@ Database `nandara` (semua tabel **tanpa izin publik**, hanya diakses server via 
 | `testimonials`    | nama, kota, proyek, kutipan, published, urutan                                                                           |                                |
 | `articles`        | slug, title, kategori, ringkasan, isi (text), cover, tanggal, published, urutan                                          |                                |
 | `settings`        | value (text JSON)                                                                                                        | row id = kunci, mis. `pricing` |
-| `client_projects` | kode (unik), data (text JSON seluruh proyek)                                                                             | portal klien                   |
+| `client_projects` | kode (unik), data (text JSON seluruh proyek, termasuk `pekerjaan[]` berbobot & `progres` hasil hitungan)                 | portal klien                   |
 | `admin_users`     | username (unik), nama, role (enum 7 jabatan), passwordHash (scrypt), aktif, sessionVersion                               | akun admin (FR-A11)            |
 
 Bucket Storage (privat; disajikan lewat server):
