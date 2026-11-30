@@ -31,7 +31,9 @@ test("portal klien: akses, isi, file privat, cabut akses", async ({ page, browse
     .locator('input[type=file][accept^="image"]')
     .first()
     .setInputFiles(FIXTURES + "foto-1.webp");
-  await expect(page.locator('img[src^="/api/portal/file/"]')).toHaveCount(1, { timeout: 20_000 });
+  // Foto laporan tampil di laporan & di galeri dokumentasi (FR-W2).
+  await expect(page.locator('img[src^="/api/portal/file/"]')).toHaveCount(2, { timeout: 20_000 });
+  await expect(page.getByTestId("galeri-counter")).toHaveText("1 item · 1 foto · 0 video");
   await page
     .locator('input[type=file][accept^="application/pdf"]')
     .setInputFiles({ name: "RAB Rumah.pdf", mimeType: "application/pdf", buffer: TINY_PDF });

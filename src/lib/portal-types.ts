@@ -151,6 +151,61 @@ export function newItemId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/* ───────────── Galeri dokumentasi (FR-W2) ───────────── */
+
+export const MEDIA_KIND = ["foto", "video"] as const;
+export type MediaKind = (typeof MEDIA_KIND)[number];
+
+export const galeriItemSchema = z.object({
+  id: fileId,
+  /** Nama file asli dari perangkat (bukti waktu & asal), kosong untuk foto lama. */
+  nama: z.string().trim().max(200),
+  /** Tanggal foto/video diambil (EXIF bila ada, selain itu tanggal file). */
+  tanggal: dateStr,
+  jenis: z.enum(MEDIA_KIND),
+});
+export type GaleriItem = z.output<typeof galeriItemSchema>;
+
+/** Urutkan galeri menurut tanggal ambil; item tanpa tanggal selalu di akhir. */
+export function sortGaleri<T extends { tanggal: string }>(
+  items: T[],
+  urut: "terbaru" | "terlama",
+): T[] {
+  return [...items].sort((a, b) => {
+    if (!a.tanggal || !b.tanggal) return a.tanggal ? -1 : b.tanggal ? 1 : 0;
+    return urut === "terbaru"
+      ? b.tanggal.localeCompare(a.tanggal)
+      : a.tanggal.localeCompare(b.tanggal);
+  });
+}
+
+export function galeriCounter(items: { jenis: MediaKind }[]): string {
+  const foto = items.filter((x) => x.jenis === "foto").length;
+  const video = items.length - foto;
+  return `${items.length} item · ${foto} foto · ${video} video`;
+}
+
+/**
+ * Galeri memuat metadata SEMUA media proyek, termasuk foto di laporan progres.
+ * Foto laporan lama (sebelum FR-W2) belum punya entri → dibuatkan dengan tanggal laporan
+ * dan nama kosong. Entri yang filenya sudah tidak dipakai di mana pun dibiarkan (galeri
+ * mandiri). Aman dipanggil berulang.
+ */
+export function withGaleri<
+  T extends { laporan: { tanggal: string; foto: string[] }[]; galeri?: GaleriItem[] },
+>(raw: T): T & { galeri: GaleriItem[] } {
+  const galeri = Array.isArray(raw.galeri) ? [...raw.galeri] : [];
+  const known = new Set(galeri.map((g) => g.id));
+  for (const l of raw.laporan ?? []) {
+    for (const id of l.foto) {
+      if (known.has(id)) continue;
+      known.add(id);
+      galeri.push({ id, nama: "", tanggal: l.tanggal, jenis: "foto" });
+    }
+  }
+  return { ...raw, galeri };
+}
+
 export const clientProjectSchema = z
   .object({
     id: z.string().max(64).optional(),
@@ -197,6 +252,7 @@ export const clientProjectSchema = z
         }),
       )
       .max(200),
+    galeri: z.array(galeriItemSchema).max(500),
     dokumen: z
       .array(
         z.object({
@@ -228,8 +284,14 @@ export type ClientProject = z.output<typeof clientProjectSchema> & {
 export type PortalView = Omit<ClientProject, "waKlien" | "aktif" | "kode">;
 
 /** Semua id file privat yang dimiliki proyek (untuk cek izin unduh). */
-export function projectFileIds(p: Pick<ClientProject, "laporan" | "dokumen">): Set<string> {
-  return new Set([...p.laporan.flatMap((l) => l.foto), ...p.dokumen.map((d) => d.id)]);
+export function projectFileIds(
+  p: Pick<ClientProject, "laporan" | "dokumen"> & { galeri?: { id: string }[] },
+): Set<string> {
+  return new Set([
+    ...p.laporan.flatMap((l) => l.foto),
+    ...p.dokumen.map((d) => d.id),
+    ...(p.galeri ?? []).map((g) => g.id),
+  ]);
 }
 
 export function portalFileUrl(id: string, opts: { w?: number; download?: boolean } = {}): string {

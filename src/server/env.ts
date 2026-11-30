@@ -29,4 +29,5 @@ export const contentTables = {
   clientProjects: process.env["APPWRITE_CLIENT_PROJECTS_TABLE_ID"] ?? "client_projects",
   privateBucket: process.env["APPWRITE_PORTAL_BUCKET_ID"] ?? "portal",
   adminUsers: process.env["APPWRITE_ADMIN_USERS_TABLE_ID"] ?? "admin_users",
+  activityLog: process.env["APPWRITE_ACTIVITY_LOG_TABLE_ID"] ?? "activity_log",
 };

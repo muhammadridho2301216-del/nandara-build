@@ -11,6 +11,7 @@ import {
   type ClientProject,
   type PortalView,
 } from "./portal-types";
+import type { ActivityEntry } from "./activity";
 import { can, type Access } from "./roles";
 
 async function requireAccess(need: Access) {
@@ -103,21 +104,36 @@ export const adminSaveClientProject = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ClientProject> => {
     const me = await requireAccess("termin");
     const s = await store();
-    if (can(me.role, "proyek", "ubah")) return s.save(data);
-    // Peran Keuangan: hanya bagian termin & pembayaran proyek yang sudah ada yang disimpan.
     const existing = data.id ? await s.get(data.id) : undefined;
-    if (!existing) throw new Error("Tidak diizinkan");
-    const { id: _id, kode: _kode, createdAt: _c, updatedAt: _u, progres: _p, ...rest } = existing;
-    return s.save({ ...rest, id: existing.id, termin: data.termin });
+    let saved: ClientProject;
+    if (can(me.role, "proyek", "ubah")) {
+      saved = await s.save(data);
+    } else {
+      // Peran Keuangan: hanya bagian termin & pembayaran proyek yang sudah ada yang disimpan.
+      if (!existing) throw new Error("Tidak diizinkan");
+      const { id: _id, kode: _kode, createdAt: _c, updatedAt: _u, progres: _p, ...rest } = existing;
+      saved = await s.save({ ...rest, id: existing.id, termin: data.termin });
+    }
+    // Log aktivitas (FR-W8): bandingkan sebelum & sesudah.
+    const { describeChanges } = await import("./activity");
+    const { logActivity } = await import("@/server/activity-store");
+    await logActivity(me, saved, describeChanges(existing, saved));
+    return saved;
   });
 
 export const adminDeleteClientProject = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data }) => {
-    await requireAccess("ubah");
+    const me = await requireAccess("ubah");
     const s = await store();
     const project = await s.get(data.id);
     await s.remove(data.id);
+    if (project) {
+      const { logActivity } = await import("@/server/activity-store");
+      await logActivity(me, project, [
+        { aksi: "hapus_proyek", ringkasan: `Proyek "${project.judul}" dihapus beserta filenya.` },
+      ]);
+    }
     if (project) {
       const { getContentStores } = await import("@/server/content-store");
       const { projectFileIds } = await import("./portal-types");
@@ -139,6 +155,20 @@ export const adminDeletePrivateFile = createServerFn({ method: "POST" })
 export const adminRegenerateKode = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data }): Promise<ClientProject> => {
-    await requireAccess("ubah");
-    return (await store()).regenerateKode(data.id);
+    const me = await requireAccess("ubah");
+    const updated = await (await store()).regenerateKode(data.id);
+    const { logActivity } = await import("@/server/activity-store");
+    await logActivity(me, updated, [
+      { aksi: "ganti_kode", ringkasan: "Kode akses portal diganti; kode lama tidak berlaku." },
+    ]);
+    return updated;
+  });
+
+/** Log aktivitas satu proyek (internal; tidak pernah dikirim ke portal klien). */
+export const adminListActivity = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ projectId: z.string().min(1).max(64) }))
+  .handler(async ({ data }): Promise<ActivityEntry[]> => {
+    await requireAccess("lihat");
+    const { getActivityStore } = await import("@/server/activity-store");
+    return getActivityStore().listByProject(data.projectId);
   });

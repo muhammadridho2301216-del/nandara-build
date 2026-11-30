@@ -40,7 +40,9 @@ import { formatRupiah } from "@/lib/utils";
 
 import { ProgressEditor } from "./progress-editor";
 import { Btn, Field, inputCls } from "./ui";
-import { uploadDocument, uploadImage } from "./upload";
+import { ActivityLog } from "./activity-log";
+import { GalleryAdmin } from "./gallery-admin";
+import { uploadDocument, uploadGalleryFile } from "./upload";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -67,6 +69,7 @@ const EMPTY: ClientProjectInput = {
   tahapan: [],
   termin: [],
   laporan: [],
+  galeri: [],
   dokumen: [],
   aktif: true,
 };
@@ -320,13 +323,15 @@ function Editor({
     setError("");
     try {
       for (const file of [...files]) {
-        const id = await uploadImage(file, "private");
-        uploaded.current.add(id);
+        // Foto laporan juga masuk galeri (nama file asli + tanggal ambil).
+        const item = await uploadGalleryFile(file);
+        uploaded.current.add(item.id);
         setF((x) => ({
           ...x,
           laporan: x.laporan.map((l, i) =>
-            i === reportIndex ? { ...l, foto: [...l.foto, id] } : l,
+            i === reportIndex ? { ...l, foto: [...l.foto, item.id] } : l,
           ),
+          galeri: [...x.galeri, item],
         }));
       }
     } catch (e) {
@@ -334,6 +339,34 @@ function Editor({
     } finally {
       setBusy("");
     }
+  }
+
+  async function addGallery(files: FileList | null) {
+    if (!files?.length) return;
+    setBusy("galeri");
+    setError("");
+    try {
+      for (const file of [...files]) {
+        const item = await uploadGalleryFile(file);
+        uploaded.current.add(item.id);
+        setF((x) => ({ ...x, galeri: [...x.galeri, item] }));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload gagal");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  /** Hapus media dari galeri sekaligus dari laporan yang memakainya. */
+  function removeMedia(ids: string[]) {
+    if (ids.length === 0) return;
+    ids.forEach(dropFile);
+    setF((x) => ({
+      ...x,
+      galeri: x.galeri.filter((g) => !ids.includes(g.id)),
+      laporan: x.laporan.map((l) => ({ ...l, foto: l.foto.filter((id) => !ids.includes(id)) })),
+    }));
   }
 
   async function addDocs(files: FileList | null) {
@@ -716,7 +749,7 @@ function Editor({
                     variant="danger"
                     aria-label={`Hapus laporan ${i + 1}`}
                     onClick={() => {
-                      l.foto.forEach(dropFile);
+                      removeMedia(l.foto);
                       set(
                         "laporan",
                         f.laporan.filter((_, k) => k !== i),
@@ -753,15 +786,7 @@ function Editor({
                       <button
                         type="button"
                         aria-label="Hapus foto"
-                        onClick={() => {
-                          dropFile(id);
-                          set(
-                            "laporan",
-                            f.laporan.map((x, k) =>
-                              k === i ? { ...x, foto: x.foto.filter((p) => p !== id) } : x,
-                            ),
-                          );
-                        }}
+                        onClick={() => removeMedia([id])}
                         className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-arang/80 text-kapur"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -790,6 +815,21 @@ function Editor({
               </div>
             ))}
           </div>
+        </Section>
+
+        <Section disabled={locked} title="Galeri dokumentasi">
+          <GalleryAdmin
+            items={f.galeri}
+            busy={busy === "galeri"}
+            onAdd={(files) => void addGallery(files)}
+            onDate={(id, tanggal) =>
+              set(
+                "galeri",
+                f.galeri.map((g) => (g.id === id ? { ...g, tanggal } : g)),
+              )
+            }
+            onRemove={(id) => removeMedia([id])}
+          />
         </Section>
 
         <Section
@@ -885,6 +925,15 @@ function Editor({
             Akses portal klien aktif
           </label>
         </fieldset>
+
+        {initial.id && (
+          <Section title="Log aktivitas (internal)">
+            <p className="-mt-2 mb-3 text-sm text-abu">
+              Siapa mengubah atau mengunggah apa, dan kapan. Tidak ditampilkan ke klien.
+            </p>
+            <ActivityLog projectId={initial.id} />
+          </Section>
+        )}
       </div>
 
       {error && (

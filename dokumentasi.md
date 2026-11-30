@@ -222,6 +222,8 @@ Foto dikompres **di browser** (WebP, maks 2000 px) sebelum diunggah (`components
 - Klien masuk dengan **kode + 4 digit terakhir nomor WA**; maks 8 salah / 15 menit per IP.
 - **Progres fisik berbobot (FR-W1)**: proyek berisi _pekerjaan_ berbobot % proyek (total 100%), tiap pekerjaan berisi _sub-pekerjaan_ berbobot % pekerjaan (total 100%) dengan status selesai/belum. % pekerjaan = Σ bobot sub selesai; % proyek = Σ bobot pekerjaan × % pekerjaan; dihitung otomatis (2 desimal, aritmetika per 1/100 %) di `lib/portal-types.ts` (`persenPekerjaan`, `persenProyek`). `progres` tidak lagi diisi manual — server menghitung ulang setiap simpan. Total bobot ≠ 100%, atau pekerjaan tanpa sub, ditolak dengan pesan jelas (form & server, `bobotIssues`).
 - **Migrasi proyek lama**: data yang hanya punya `progres` manual dibaca sebagai satu pekerjaan "Progres sebelumnya" berbobot 100% (sub selesai = progres lama, sub "Sisa pekerjaan" = sisanya), jadi angka di portal tidak berubah. Dilakukan saat baca (`migrateLegacyProgress` di `server/portal-store.ts`), tersimpan permanen ketika proyek disimpan lagi.
+- **Galeri dokumentasi (FR-W2)**: field `galeri[]` di proyek berisi metadata SEMUA media (foto/video galeri + foto laporan): `nama` file asli, `tanggal` ambil, `jenis`. Tanggal ambil dibaca di browser sebelum kompresi (EXIF DateTimeOriginal untuk JPEG — `components/admin/media-meta.ts`; selain itu tanggal file) dan bisa dikoreksi admin. Sortir terbaru/terlama + counter di admin & `/pantau`. Video MP4/MOV/WebM maks 50 MB (dicek tanda tangan file), hanya scope privat; `/api/portal/file/:id` mendukung `Range` (206) agar video bisa diputar/digeser di Safari/iOS. Foto laporan lama tanpa metadata otomatis dibuatkan entri galeri bertanggal laporan (`withGaleri`).
+- **Log aktivitas (FR-W8)**: tabel `activity_log` — setiap simpan proyek dibandingkan sebelum/sesudah (`describeChanges` di `lib/activity.ts`) lalu dicatat: buat proyek, info, progres, termin, dokumen, unggah/hapus media, laporan, ganti kode, hapus proyek (tipe `komentar` disiapkan untuk FR-W4). Pencatat = akun yang masuk (nama, username, jabatan). Tampil di editor proyek admin ("Log aktivitas (internal)"), **tidak** dikirim ke `/pantau`. Gagal mencatat tidak menggagalkan penyimpanan.
 - Klien melihat: progres fisik % (2 desimal) + rincian per pekerjaan, status, tanggal, nilai kontrak, tahapan (timeline), termin (lunas/ditagih/belum), laporan progres berfoto, dokumen (lihat/unduh).
 - File klien disimpan **privat** (bucket `portal`), hanya bisa dibuka admin / klien pemilik proyek **aktif**. PDF `no-store`, foto cache 5 menit. Matikan "Akses portal klien aktif" untuk mencabut akses seketika.
 - Login tanpa OTP (tidak ada layanan WA/SMTP berbayar). Bisa ditambah OTP bila ada WhatsApp Business API.
@@ -277,14 +279,15 @@ Database `nandara` (semua tabel **tanpa izin publik**, hanya diakses server via 
 | `articles`        | slug, title, kategori, ringkasan, isi (text), cover, tanggal, published, urutan                                          |                                |
 | `settings`        | value (text JSON)                                                                                                        | row id = kunci, mis. `pricing` |
 | `client_projects` | kode (unik), data (text JSON seluruh proyek, termasuk `pekerjaan[]` berbobot & `progres` hasil hitungan)                 | portal klien                   |
+| `activity_log`    | projectId (index), projectJudul, aksi (enum), ringkasan, actorNama, actorUsername, actorRole                             | log aktivitas (FR-W8)          |
 | `admin_users`     | username (unik), nama, role (enum 7 jabatan), passwordHash (scrypt), aktif, sessionVersion                               | akun admin (FR-A11)            |
 
 Bucket Storage (privat; disajikan lewat server):
 
-| Bucket   | Isi                                                     | Disajikan lewat                     |
-| -------- | ------------------------------------------------------- | ----------------------------------- |
-| `media`  | Foto portofolio & sampul artikel (jpg/png/webp, ≤ 6 MB) | `/media/:id` (publik)               |
-| `portal` | Foto progres & dokumen klien (+pdf, ≤ 15 MB)            | `/api/portal/file/:id` (terkontrol) |
+| Bucket   | Isi                                                                           | Disajikan lewat                     |
+| -------- | ----------------------------------------------------------------------------- | ----------------------------------- |
+| `media`  | Foto portofolio & sampul artikel (jpg/png/webp, ≤ 6 MB)                       | `/media/:id` (publik)               |
+| `portal` | Foto/video galeri, foto laporan & dokumen klien (+pdf ≤ 15 MB, video ≤ 50 MB) | `/api/portal/file/:id` (terkontrol) |
 
 API key butuh scope: `databases`, `tables`, `columns`, `indexes`, `rows`, `buckets`, `files` (read & write).
 
@@ -298,19 +301,19 @@ API key butuh scope: `databases`, `tables`, `columns`, `indexes`, `rows`, `bucke
 
 Lengkap dengan komentar di [`.env.example`](./.env.example).
 
-| Variabel                                                       | Wajib                 | Keterangan                                                                                                                           |
-| -------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `ADMIN_PASSWORD`                                               | ✅ untuk admin/portal | Minimal **12** karakter. Sandi akun bersama lama (masuk tanpa nama pengguna)                                                         |
-| `ADMIN_LEGACY_LOGIN`                                           | tidak                 | `false` = tutup login akun bersama setelah semua punya akun pribadi (default terbuka)                                                |
-| `SESSION_SECRET`                                               | ✅ untuk admin/portal | Minimal **32 karakter acak** (`openssl rand -hex 32`). **Tanpa ini admin & portal nonaktif** (lihat §11)                             |
-| `SITE_URL`                                                     | disarankan            | Domain final; dipakai sitemap/robots                                                                                                 |
-| `VITE_SITE_URL`                                                | disarankan (build)    | Domain final untuk URL absolut og:image. Dibaca **saat build**                                                                       |
-| `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY` | ✅ produksi           | Tanpa ini memakai file lokal                                                                                                         |
-| `APPWRITE_*_TABLE_ID`, `APPWRITE_*_BUCKET_ID`                  | tidak                 | Default: `nandara`, `leads`, `projects`, `testimonials`, `articles`, `settings`, `client_projects`, `admin_users`, `media`, `portal` |
-| `COOKIE_SECURE`                                                | tidak                 | Default `true`. Set `false` hanya untuk http non-localhost                                                                           |
-| `DATA_DIR`                                                     | tidak                 | Folder fallback lokal (default `.data`)                                                                                              |
-| `VITE_GA_ID`, `VITE_PLAUSIBLE_DOMAIN`                          | tidak                 | Analytics (build time)                                                                                                               |
-| `PORT`, `HOST`                                                 | tidak                 | Server Node (default 3000)                                                                                                           |
+| Variabel                                                       | Wajib                 | Keterangan                                                                                                                                           |
+| -------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ADMIN_PASSWORD`                                               | ✅ untuk admin/portal | Minimal **12** karakter. Sandi akun bersama lama (masuk tanpa nama pengguna)                                                                         |
+| `ADMIN_LEGACY_LOGIN`                                           | tidak                 | `false` = tutup login akun bersama setelah semua punya akun pribadi (default terbuka)                                                                |
+| `SESSION_SECRET`                                               | ✅ untuk admin/portal | Minimal **32 karakter acak** (`openssl rand -hex 32`). **Tanpa ini admin & portal nonaktif** (lihat §11)                                             |
+| `SITE_URL`                                                     | disarankan            | Domain final; dipakai sitemap/robots                                                                                                                 |
+| `VITE_SITE_URL`                                                | disarankan (build)    | Domain final untuk URL absolut og:image. Dibaca **saat build**                                                                                       |
+| `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY` | ✅ produksi           | Tanpa ini memakai file lokal                                                                                                                         |
+| `APPWRITE_*_TABLE_ID`, `APPWRITE_*_BUCKET_ID`                  | tidak                 | Default: `nandara`, `leads`, `projects`, `testimonials`, `articles`, `settings`, `client_projects`, `admin_users`, `activity_log`, `media`, `portal` |
+| `COOKIE_SECURE`                                                | tidak                 | Default `true`. Set `false` hanya untuk http non-localhost                                                                                           |
+| `DATA_DIR`                                                     | tidak                 | Folder fallback lokal (default `.data`)                                                                                                              |
+| `VITE_GA_ID`, `VITE_PLAUSIBLE_DOMAIN`                          | tidak                 | Analytics (build time)                                                                                                                               |
+| `PORT`, `HOST`                                                 | tidak                 | Server Node (default 3000)                                                                                                                           |
 
 ---
 
