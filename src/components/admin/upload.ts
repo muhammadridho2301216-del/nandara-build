@@ -5,20 +5,29 @@ async function toBlob(canvas: HTMLCanvasElement, type: string, q: number): Promi
   return new Promise((resolve) => canvas.toBlob(resolve, type, q));
 }
 
-export async function compressImage(file: File): Promise<Blob> {
+/** Perkecil gambar ke sisi terpanjang `maxSide` lalu encode WebP (JPEG bila tidak didukung). */
+async function compressTo(
+  file: File,
+  maxSide: number,
+): Promise<{ blob: Blob; width: number; height: number }> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
+  const size = { width: canvas.width, height: canvas.height };
   // Safari lama tidak bisa encode WebP → jatuh ke JPEG.
   const webp = await toBlob(canvas, "image/webp", 0.82);
-  if (webp && webp.type === "image/webp") return webp;
+  if (webp && webp.type === "image/webp") return { blob: webp, ...size };
   const jpeg = await toBlob(canvas, "image/jpeg", 0.85);
   if (!jpeg) throw new Error("Gagal memproses gambar");
-  return jpeg;
+  return { blob: jpeg, ...size };
+}
+
+export async function compressImage(file: File): Promise<Blob> {
+  return (await compressTo(file, MAX_SIDE)).blob;
 }
 
 async function send(blob: Blob, name: string, scope: "public" | "private") {
@@ -72,4 +81,23 @@ export async function uploadGalleryFile(
   if (file.type.startsWith("video/")) throw new Error("Format video harus MP4, MOV, atau WebM");
   const id = await uploadImage(file, "private");
   return { id, nama, tanggal, jenis: "foto" };
+}
+
+/**
+ * Panorama 360° (FR-W3): lebar maks 4096 px — batas tekstur WebGL yang aman di HP —
+ * dikompres lalu diunggah privat. Mengembalikan ukuran untuk menghitung sudut pandang.
+ */
+export async function uploadPanorama(
+  file: File,
+): Promise<{ id: string; nama: string; tanggal: string; lebar: number; tinggi: number }> {
+  if (!file.type.startsWith("image/")) throw new Error("Panorama harus berupa foto JPG/PNG/WebP");
+  const { readTakenDate } = await import("./media-meta");
+  const tanggal = await readTakenDate(file);
+  const { blob, width, height } = await compressTo(file, 4096);
+  const { id } = await send(
+    blob,
+    blob.type === "image/webp" ? "panorama.webp" : "panorama.jpg",
+    "private",
+  );
+  return { id, nama: file.name.slice(0, 200), tanggal, lebar: width, tinggi: height };
 }
