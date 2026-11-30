@@ -12,6 +12,7 @@ import {
 import { useState, type FormEvent } from "react";
 
 import { Wordmark } from "@/components/site/header";
+import { SortToggle, type Urut } from "@/components/site/sort-toggle";
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { waLink } from "@/content/site";
 import {
@@ -19,8 +20,11 @@ import {
   PROJECT_STATUS_LABEL,
   STAGE_STATUS_LABEL,
   formatPersen,
+  galeriCounter,
   persenPekerjaan,
   portalFileUrl,
+  sortGaleri,
+  type GaleriItem,
   type PortalView,
 } from "@/lib/portal-types";
 import { getPortalState, portalLogin, portalLogout } from "@/lib/portal.functions";
@@ -214,6 +218,70 @@ function Card({
   );
 }
 
+/** Galeri dokumentasi (FR-W2): foto & video bertanggal ambil, bisa disortir. */
+function GalleryCard({ items }: { items: GaleriItem[] }) {
+  const [urut, setUrut] = useState<Urut>("terbaru");
+  const shown = sortGaleri(items, urut);
+  return (
+    <Card title="Galeri dokumentasi">
+      {items.length === 0 ? (
+        <p className="text-[0.9375rem] text-abu">Foto & video dokumentasi akan muncul di sini.</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="tabular text-sm text-abu" data-testid="galeri-counter">
+              {galeriCounter(items)}
+            </p>
+            <SortToggle value={urut} onChange={setUrut} />
+          </div>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {shown.map((g) => (
+              <li key={g.id} data-testid="galeri-item">
+                <figure>
+                  {g.jenis === "video" ? (
+                    <video
+                      src={portalFileUrl(g.id)}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label={`Video ${g.nama || "dokumentasi"}`}
+                      className="aspect-[4/3] w-full rounded-lg bg-arang object-cover"
+                    />
+                  ) : (
+                    <a
+                      href={portalFileUrl(g.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block overflow-hidden rounded-lg bg-pasir"
+                    >
+                      <img
+                        src={portalFileUrl(g.id, { w: 800 })}
+                        alt={`Foto dokumentasi ${g.nama || formatDate(g.tanggal)}`}
+                        loading="lazy"
+                        className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.03]"
+                      />
+                    </a>
+                  )}
+                  <figcaption className="mt-1.5">
+                    <span className="block font-mono text-xs text-arang">
+                      {g.tanggal ? formatDate(g.tanggal) : "Tanggal tidak diketahui"}
+                    </span>
+                    {g.nama && (
+                      <span className="block truncate text-xs text-abu" title={g.nama}>
+                        {g.nama}
+                      </span>
+                    )}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Card>
+  );
+}
+
 function Dashboard({ p }: { p: PortalView }) {
   const paid = p.termin.filter((t) => t.status === "lunas");
   const paidTotal = paid.reduce((s, t) => s + t.nominal, 0);
@@ -278,48 +346,52 @@ function Dashboard({ p }: { p: PortalView }) {
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
-        {/* Laporan progres */}
-        <Card title="Laporan progres">
-          {reports.length === 0 ? (
-            <p className="text-[0.9375rem] text-abu">Laporan pertama akan muncul di sini.</p>
-          ) : (
-            <ol className="space-y-8">
-              {reports.map((l) => (
-                <li key={l.id} className="border-t border-batu pt-5 first:border-0 first:pt-0">
-                  <p className="flex items-center gap-2 font-mono text-sm text-abu">
-                    <CalendarDays className="h-4 w-4" aria-hidden /> {formatDate(l.tanggal, true)}
-                  </p>
-                  <h3 className="mt-1 text-[1.0625rem] text-arang">{l.judul}</h3>
-                  {l.catatan && (
-                    <p className="mt-2 whitespace-pre-line text-[0.9375rem] leading-relaxed text-beton">
-                      {l.catatan}
+        <div className="space-y-6">
+          {/* Laporan progres */}
+          <Card title="Laporan progres">
+            {reports.length === 0 ? (
+              <p className="text-[0.9375rem] text-abu">Laporan pertama akan muncul di sini.</p>
+            ) : (
+              <ol className="space-y-8">
+                {reports.map((l) => (
+                  <li key={l.id} className="border-t border-batu pt-5 first:border-0 first:pt-0">
+                    <p className="flex items-center gap-2 font-mono text-sm text-abu">
+                      <CalendarDays className="h-4 w-4" aria-hidden /> {formatDate(l.tanggal, true)}
                     </p>
-                  )}
-                  {l.foto.length > 0 && (
-                    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {l.foto.map((id) => (
-                        <a
-                          key={id}
-                          href={portalFileUrl(id)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="block overflow-hidden rounded-lg bg-pasir"
-                        >
-                          <img
-                            src={portalFileUrl(id, { w: 800 })}
-                            alt={`Foto laporan ${l.judul}`}
-                            loading="lazy"
-                            className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.03]"
-                          />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
+                    <h3 className="mt-1 text-[1.0625rem] text-arang">{l.judul}</h3>
+                    {l.catatan && (
+                      <p className="mt-2 whitespace-pre-line text-[0.9375rem] leading-relaxed text-beton">
+                        {l.catatan}
+                      </p>
+                    )}
+                    {l.foto.length > 0 && (
+                      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {l.foto.map((id) => (
+                          <a
+                            key={id}
+                            href={portalFileUrl(id)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block overflow-hidden rounded-lg bg-pasir"
+                          >
+                            <img
+                              src={portalFileUrl(id, { w: 800 })}
+                              alt={`Foto laporan ${l.judul}`}
+                              loading="lazy"
+                              className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.03]"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
+
+          <GalleryCard items={p.galeri} />
+        </div>
 
         <div className="space-y-6">
           {p.pekerjaan.length > 0 && (

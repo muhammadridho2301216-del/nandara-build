@@ -200,16 +200,56 @@ await step(`tabel "${usersTable}"`, () =>
   );
 }
 
-/* ── Bucket privat portal (foto progres & dokumen klien) ── */
+/* ── Log aktivitas proyek (FR-W8) ── */
+const activityTable = process.env.APPWRITE_ACTIVITY_LOG_TABLE_ID ?? "activity_log";
+await step(`tabel "${activityTable}"`, () =>
+  db.createTable(databaseId, activityTable, "Log aktivitas proyek", [], false, true),
+);
+{
+  const c = col(activityTable);
+  await c.str("projectId", 64, true);
+  await c.str("projectJudul", 200);
+  await step(`${activityTable}.aksi`, () =>
+    db.createEnumColumn(
+      databaseId,
+      activityTable,
+      "aksi",
+      [
+        "buat_proyek",
+        "ubah_info",
+        "ubah_progres",
+        "ubah_termin",
+        "ubah_dokumen",
+        "unggah_media",
+        "hapus_media",
+        "laporan",
+        "komentar",
+        "ganti_kode",
+        "hapus_proyek",
+      ],
+      true,
+    ),
+  );
+  await c.str("ringkasan", 1000, true);
+  await c.str("actorNama", 100, true);
+  await c.str("actorUsername", 64, true);
+  await c.str("actorRole", 20, true);
+  await new Promise((r) => setTimeout(r, 3000));
+  await step("index log per proyek", () =>
+    db.createIndex(databaseId, activityTable, "idx_project", TablesDBIndexType.Key, ["projectId"]),
+  );
+}
+
+/* ── Bucket privat portal (foto/video galeri, foto laporan & dokumen klien) ── */
 const portalBucket = process.env.APPWRITE_PORTAL_BUCKET_ID ?? "portal";
+const portalExt = ["jpg", "jpeg", "png", "webp", "pdf", "mp4", "mov", "webm"];
+const portalMax = 50 * 1024 * 1024; // video galeri maks 50 MB (foto 6 MB & PDF 15 MB dicek server)
 await step(`bucket "${portalBucket}"`, () =>
-  storage.createBucket(portalBucket, "Portal klien", [], false, true, 15 * 1024 * 1024, [
-    "jpg",
-    "jpeg",
-    "png",
-    "webp",
-    "pdf",
-  ]),
+  storage.createBucket(portalBucket, "Portal klien", [], false, true, portalMax, portalExt),
+);
+// Bucket lama (15 MB, tanpa video) diperbarui agar galeri bisa menerima video.
+await step(`bucket "${portalBucket}" (video & 50 MB)`, () =>
+  storage.updateBucket(portalBucket, "Portal klien", [], false, true, portalMax, portalExt),
 );
 
 /* ── Bucket foto (privat; disajikan lewat /media/:id di server) ── */
@@ -234,6 +274,7 @@ for (const [k, v] of [
   ["APPWRITE_ARTICLES_TABLE_ID", articlesTable],
   ["APPWRITE_CLIENT_PROJECTS_TABLE_ID", clientTable],
   ["APPWRITE_ADMIN_USERS_TABLE_ID", usersTable],
+  ["APPWRITE_ACTIVITY_LOG_TABLE_ID", activityTable],
   ["APPWRITE_MEDIA_BUCKET_ID", bucketId],
   ["APPWRITE_PORTAL_BUCKET_ID", portalBucket],
 ]) {

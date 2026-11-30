@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
- * File privat portal (foto progres & dokumen).
+ * File privat portal (foto/video galeri, foto laporan & dokumen).
+ * Mendukung header Range agar video bisa diputar & digeser (wajib untuk Safari/iOS).
  * Hanya untuk admin, atau klien yang sedang login dan pemilik proyek berisi file tsb.
  */
 export const Route = createFileRoute("/api/portal/file/$id")({
@@ -25,7 +26,9 @@ export const Route = createFileRoute("/api/portal/file/$id")({
           if (!project || !project.aktif || !projectFileIds(project).has(id)) {
             return new Response("Tidak diizinkan", { status: 403 });
           }
-          docName = project.dokumen.find((d) => d.id === id)?.nama;
+          docName =
+            project.dokumen.find((d) => d.id === id)?.nama ??
+            (project.galeri.find((g) => g.id === id)?.nama.replace(/\.[^.]+$/, "") || undefined);
         }
 
         const url = new URL(request.url);
@@ -35,19 +38,49 @@ export const Route = createFileRoute("/api/portal/file/$id")({
         const file = await getContentStores().privateMedia.get(id, width);
         if (!file) return new Response("Tidak ditemukan", { status: 404 });
 
-        const ext = file.mime === "application/pdf" ? "pdf" : (file.mime.split("/")[1] ?? "bin");
+        const ext =
+          file.mime === "application/pdf"
+            ? "pdf"
+            : file.mime === "video/quicktime"
+              ? "mov"
+              : (file.mime.split("/")[1] ?? "bin");
         const safeName = (docName ?? "dokumen").replace(/[^\w\- ]+/g, "").trim() || "dokumen";
         const disposition = url.searchParams.get("dl") ? "attachment" : "inline";
+        const headers: Record<string, string> = {
+          "content-type": file.mime,
+          "content-disposition": `${disposition}; filename="${safeName}.${ext}"`,
+          // Dokumen tidak di-cache; foto/video hanya 5 menit agar pencabutan akses cepat berlaku.
+          "cache-control":
+            file.mime === "application/pdf" ? "private, no-store" : "private, max-age=300",
+          "accept-ranges": "bytes",
+          "x-content-type-options": "nosniff",
+          "x-robots-tag": "noindex",
+        };
+        const size = file.data.byteLength;
+        const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
+        if (range && (range[1] || range[2])) {
+          // "bytes=a-b", "bytes=a-" atau "bytes=-n" (n byte terakhir).
+          let start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+          let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+          end = Math.min(end, size - 1);
+          if (start > end || start >= size) {
+            return new Response(null, {
+              status: 416,
+              headers: { ...headers, "content-range": `bytes */${size}` },
+            });
+          }
+          start = Math.max(0, start);
+          return new Response(file.data.slice(start, end + 1) as BodyInit, {
+            status: 206,
+            headers: {
+              ...headers,
+              "content-range": `bytes ${start}-${end}/${size}`,
+              "content-length": String(end - start + 1),
+            },
+          });
+        }
         return new Response(file.data as BodyInit, {
-          headers: {
-            "content-type": file.mime,
-            "content-disposition": `${disposition}; filename="${safeName}.${ext}"`,
-            // Dokumen tidak di-cache; foto hanya 5 menit agar pencabutan akses cepat berlaku.
-            "cache-control":
-              file.mime === "application/pdf" ? "private, no-store" : "private, max-age=300",
-            "x-content-type-options": "nosniff",
-            "x-robots-tag": "noindex",
-          },
+          headers: { ...headers, "content-length": String(size) },
         });
       },
     },

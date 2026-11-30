@@ -50,3 +50,26 @@ export async function uploadDocument(file: File): Promise<{ id: string; mime: st
   const blob = await compressImage(file);
   return send(blob, "dokumen.webp", "private");
 }
+
+const MAX_VIDEO = 50 * 1024 * 1024;
+const VIDEO_TYPES = new Set(["video/mp4", "video/quicktime", "video/webm"]);
+
+/**
+ * Media galeri proyek (FR-W2): foto dikompres, video dikirim apa adanya (maks 50 MB).
+ * Nama file asli & tanggal ambil dibaca SEBELUM kompresi. Selalu privat.
+ */
+export async function uploadGalleryFile(
+  file: File,
+): Promise<{ id: string; nama: string; tanggal: string; jenis: "foto" | "video" }> {
+  const { readTakenDate } = await import("./media-meta");
+  const nama = file.name.slice(0, 200);
+  const tanggal = await readTakenDate(file);
+  if (VIDEO_TYPES.has(file.type)) {
+    if (file.size > MAX_VIDEO) throw new Error(`Video "${nama}" lebih dari 50 MB`);
+    const { id } = await send(file, file.name, "private");
+    return { id, nama, tanggal, jenis: "video" };
+  }
+  if (file.type.startsWith("video/")) throw new Error("Format video harus MP4, MOV, atau WebM");
+  const id = await uploadImage(file, "private");
+  return { id, nama, tanggal, jenis: "foto" };
+}

@@ -12,6 +12,7 @@ import {
   KODE_ALPHABET,
   migrateLegacyProgress,
   persenProyek,
+  withGaleri,
   type ClientProject,
 } from "@/lib/portal-types";
 
@@ -174,16 +175,17 @@ function localStore(): RawStore {
  * - baca: proyek lama yang hanya punya `progres` manual dimigrasikan menjadi satu pekerjaan
  *   berbobot 100% dengan persen yang sama (tersimpan permanen saat proyek berikutnya disimpan);
  * - simpan: `progres` selalu dihitung ulang dari `pekerjaan`, tidak pernah dari isian.
+ * Galeri (FR-W2): foto laporan lama tanpa metadata otomatis dibuatkan entri galeri.
  */
 function withWeightedProgress(inner: RawStore): ClientProjectStore {
-  const out = (p: ClientProject): ClientProject => migrateLegacyProgress(p);
+  const out = (p: ClientProject): ClientProject => withGaleri(migrateLegacyProgress(p));
   const maybe = (p: ClientProject | undefined) => (p ? out(p) : undefined);
   return {
     list: async () => (await inner.list()).map(out),
     get: async (id) => maybe(await inner.get(id)),
     findByKode: async (kode) => maybe(await inner.findByKode(kode)),
     save: async (input) =>
-      out(await inner.save({ ...input, progres: persenProyek(input.pekerjaan) })),
+      out(await inner.save({ ...withGaleri(input), progres: persenProyek(input.pekerjaan) })),
     remove: (id) => inner.remove(id),
     regenerateKode: async (id) => out(await inner.regenerateKode(id)),
   };

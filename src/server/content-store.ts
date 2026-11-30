@@ -224,12 +224,15 @@ const MIME_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "application/pdf": "pdf",
+  "video/mp4": "mp4",
+  "video/quicktime": "mov",
+  "video/webm": "webm",
 };
 const EXT_MIME = Object.fromEntries(Object.entries(MIME_EXT).map(([m, e]) => [e, m]));
 
 function localMedia(dirName: string): MediaStore {
   const dir = path.resolve(env.dataDir, dirName);
-  const safe = (id: string) => /^[a-f0-9]{24}\.(webp|jpg|png|pdf)$/.test(id);
+  const safe = (id: string) => /^[a-f0-9]{24}\.(webp|jpg|png|pdf|mp4|mov|webm)$/.test(id);
   return {
     async put(data, mime) {
       const id = `${randomBytes(12).toString("hex")}.${MIME_EXT[mime] ?? "webp"}`;
