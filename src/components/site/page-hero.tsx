@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-/** Kepala halaman dalam (gaya Block): terang, judul besar berbobot normal, breadcrumb mono. */
+/** Kepala halaman dalam (gaya Block): terang, judul besar berbobot normal, breadcrumb & intro Plus Jakarta Sans. */
 export function PageHero({
   label,
   title,
@@ -15,7 +15,7 @@ export function PageHero({
 }) {
   return (
     <section className="px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
-      <nav aria-label="Breadcrumb" className="font-mono text-[0.8125rem] text-abu">
+      <nav aria-label="Breadcrumb" className="text-[0.8125rem] font-medium text-abu">
         <ol className="flex items-center gap-2">
           <li>
             <Link to="/" className="underline-offset-4 hover:text-arang hover:underline">
@@ -33,7 +33,7 @@ export function PageHero({
           {title}
         </h1>
         {intro ? (
-          <p className="mt-6 max-w-[38rem] font-mono text-[0.9375rem] leading-relaxed text-beton sm:text-base">
+          <p className="mt-6 max-w-[38rem] text-[0.9375rem] leading-relaxed text-beton sm:text-base">
             {intro}
           </p>
         ) : null}

@@ -50,7 +50,7 @@ function ArtikelDetail() {
     <>
       <article>
         <header className="px-5 pb-10 pt-10 sm:px-8 sm:pt-14">
-          <nav aria-label="Breadcrumb" className="font-mono text-[0.8125rem] text-abu">
+          <nav aria-label="Breadcrumb" className="text-[0.8125rem] font-medium text-abu">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
                 <Link to="/" className="hover:text-arang hover:underline">
@@ -66,12 +66,12 @@ function ArtikelDetail() {
             </ol>
           </nav>
           <div className="mx-auto mt-8 max-w-[44rem]">
-            <p className="font-mono text-sm text-emas-ink">{a.kategori}</p>
+            <p className="label-mono text-emas-ink">{a.kategori}</p>
             <h1 className="mt-3 text-[2.25rem] font-normal leading-[1.08] tracking-[-0.03em] text-arang sm:text-[3rem]">
               {a.title}
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-beton">{a.ringkasan}</p>
-            <p className="mt-5 font-mono text-[0.8125rem] text-abu">
+            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-abu">
               {formatTanggal(a.tanggal)} · {readingMinutes(a.isi)} menit baca · {SITE.name}
             </p>
           </div>

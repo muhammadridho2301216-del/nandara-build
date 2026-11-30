@@ -51,7 +51,7 @@ function ProjectPage() {
   return (
     <>
       <section className="px-5 pb-10 pt-10 sm:px-8 sm:pt-14">
-        <nav aria-label="Breadcrumb" className="font-mono text-[0.8125rem] text-abu">
+        <nav aria-label="Breadcrumb" className="text-[0.8125rem] font-medium text-abu">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
               <Link to="/" className="hover:text-arang hover:underline">
@@ -74,7 +74,7 @@ function ProjectPage() {
           {p.title}
         </h1>
         {p.ringkasan && (
-          <p className="mt-5 max-w-[40rem] font-mono text-[0.9375rem] leading-relaxed text-beton">
+          <p className="mt-5 max-w-[40rem] text-[0.9375rem] leading-relaxed text-beton">
             {p.ringkasan}
           </p>
         )}

@@ -152,7 +152,7 @@ function CommentItem({ c }: { c: PublicComment }) {
         <span className="text-arang">{c.penulisNama}</span>{" "}
         <span className="text-xs text-abu">· {authorLabel(c)}</span>
       </p>
-      <p className="font-mono text-xs text-abu">{formatWaktu(c.createdAt)}</p>
+      <p className="text-xs font-medium text-abu">{formatWaktu(c.createdAt)}</p>
       {c.isi && (
         <p className="mt-1 whitespace-pre-line text-[0.9375rem] leading-relaxed text-beton">
           {c.isi}
