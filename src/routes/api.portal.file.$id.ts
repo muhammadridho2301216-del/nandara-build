@@ -20,7 +20,22 @@ export const Route = createFileRoute("/api/portal/file/$id")({
         const { projectFileIds } = await import("@/lib/portal-types");
 
         let docName: string | undefined;
-        if (!(await hasAnyAccess(["proyek", "lihat"]))) {
+        // Arsip workspace (FR-W14): jabatan konten/marketing boleh melihat foto, video & panorama
+        // proyek SELESAI saja — bukan dokumen (RAB/SPK), bukan proyek berjalan.
+        const arsipBoleh = async () => {
+          const { getCurrentAdmin } = await import("@/server/admin-auth");
+          const me = await getCurrentAdmin();
+          const { WORKSPACE_ACCESS } = await import("@/lib/workspace");
+          if (!me || !WORKSPACE_ACCESS[me.role].includes("arsip")) return false;
+          const all = await getClientProjectStore().list();
+          return all.some(
+            (p) =>
+              p.status === "selesai" &&
+              (p.galeri.some((g) => g.id === id) ||
+                p.tur.ruang.some((r) => r.versi.some((v) => v.id === id))),
+          );
+        };
+        if (!(await hasAnyAccess(["proyek", "lihat"])) && !(await arsipBoleh())) {
           const projectId = (await getPortalSession()).data.projectId;
           const project = projectId ? await getClientProjectStore().get(projectId) : undefined;
           if (!project || !project.aktif) {

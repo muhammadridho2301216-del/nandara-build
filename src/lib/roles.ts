@@ -37,6 +37,7 @@ export const ADMIN_TABS = [
   "testimoni",
   "artikel",
   "harga",
+  "workspace",
   "akun",
 ] as const;
 export type AdminTab = (typeof ADMIN_TABS)[number];
@@ -48,6 +49,7 @@ export const TAB_LABEL: Record<AdminTab, string> = {
   testimoni: "Testimoni",
   artikel: "Artikel",
   harga: "Harga & termin",
+  workspace: "Workspace",
   akun: "Akun",
 };
 
@@ -60,6 +62,7 @@ export type Access = "lihat" | "termin" | "ubah";
 export type AccessMap = Partial<Record<AdminTab, Access>>;
 
 const ALL_VIEW: AccessMap = {
+  workspace: "lihat",
   leads: "lihat",
   proyek: "lihat",
   portofolio: "lihat",
@@ -89,11 +92,19 @@ export const ROLE_ACCESS: Record<SessionRole, AccessMap> = {
     testimoni: "lihat",
     artikel: "lihat",
     harga: "ubah",
+    workspace: "lihat",
   },
-  keuangan: { proyek: "termin", harga: "lihat" },
-  pm: { proyek: "ubah" },
-  marketing: { leads: "ubah", portofolio: "lihat", testimoni: "lihat", harga: "lihat" },
-  konten: { portofolio: "ubah", testimoni: "ubah", artikel: "ubah" },
+  // Workspace gabungan (FR-W9–W14): bagian yang tampil per jabatan diatur WORKSPACE_ACCESS.
+  keuangan: { proyek: "termin", harga: "lihat", workspace: "lihat" },
+  pm: { proyek: "ubah", workspace: "lihat" },
+  marketing: {
+    leads: "ubah",
+    portofolio: "lihat",
+    testimoni: "lihat",
+    harga: "lihat",
+    workspace: "lihat",
+  },
+  konten: { portofolio: "ubah", testimoni: "ubah", artikel: "ubah", workspace: "lihat" },
   admin_web: {
     portofolio: "ubah",
     testimoni: "ubah",

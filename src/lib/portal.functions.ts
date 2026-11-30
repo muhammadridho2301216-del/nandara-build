@@ -26,7 +26,16 @@ async function store() {
 }
 
 function toView(p: ClientProject): PortalView {
-  const { waKlien: _wa, aktif: _aktif, kode: _kode, ...rest } = p;
+  // Data internal (PM, tim lapangan, izin tayang) tidak dikirim ke klien.
+  const {
+    waKlien: _wa,
+    aktif: _aktif,
+    kode: _kode,
+    pmId: _pm,
+    tim: _tim,
+    izinTayang: _izin,
+    ...rest
+  } = p;
   return rest;
 }
 
@@ -121,7 +130,8 @@ export const adminSaveClientProject = createServerFn({ method: "POST" })
     const existing = data.id ? await s.get(data.id) : undefined;
     let saved: ClientProject;
     if (can(me.role, "proyek", "ubah")) {
-      saved = await s.save(data);
+      // Izin tayang hanya diubah dari workspace arsip — pertahankan nilai lama.
+      saved = await s.save({ ...data, izinTayang: existing?.izinTayang ?? null });
     } else {
       // Peran Keuangan: hanya bagian termin & pembayaran proyek yang sudah ada yang disimpan.
       if (!existing) throw new Error("Tidak diizinkan");
@@ -202,3 +212,14 @@ export const adminListComments = createServerFn({ method: "GET" })
     const { getCommentStore } = await import("@/server/comments-store");
     return getCommentStore().listByProject(data.projectId);
   });
+
+/** Akun Project Manager aktif untuk dipilih sebagai penanggung jawab proyek (FR-W9). */
+export const adminListPMs = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{ id: string; nama: string }[]> => {
+    await requireAccess("lihat");
+    const { getAdminUserStore } = await import("@/server/admin-users-store");
+    return (await getAdminUserStore().list())
+      .filter((u) => u.role === "pm" && u.aktif)
+      .map((u) => ({ id: u.id, nama: u.nama }));
+  },
+);

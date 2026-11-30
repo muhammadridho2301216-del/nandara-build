@@ -10,13 +10,14 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { getPricing } from "@/lib/content.functions";
 import { toIntlPhone } from "@/lib/leads";
 import {
   adminDeleteClientProject,
+  adminListPMs,
   adminDeletePrivateFile,
   adminRegenerateKode,
   adminSaveClientProject,
@@ -75,6 +76,8 @@ const EMPTY: ClientProjectInput = {
   tur: { ruang: [] },
   dokumen: [],
   aktif: true,
+  pmId: "",
+  tim: "",
 };
 
 function accessMessage(p: ClientProject) {
@@ -263,6 +266,12 @@ function Editor({
   const [busy, setBusy] = useState("");
   const uploaded = useRef<Set<string>>(new Set());
   const removed = useRef<Set<string>>(new Set());
+  const [pms, setPms] = useState<{ id: string; nama: string }[]>([]);
+  useEffect(() => {
+    adminListPMs()
+      .then(setPms)
+      .catch(() => undefined);
+  }, []);
 
   const set = <K extends keyof ClientProjectInput>(k: K, v: ClientProjectInput[K]) =>
     setF((x) => ({ ...x, [k]: v }));
@@ -473,6 +482,31 @@ function Editor({
               inputMode="numeric"
               value={f.nilaiKontrak || ""}
               onChange={(e) => set("nilaiKontrak", Number(e.target.value.replace(/\D/g, "")) || 0)}
+            />
+          </Field>
+          <Field label="Project Manager" hint="Penanggung jawab di workspace">
+            <select
+              className={inputCls}
+              value={f.pmId ?? ""}
+              onChange={(e) => set("pmId", e.target.value)}
+            >
+              <option value="">Belum ditentukan</option>
+              {pms.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.nama}
+                </option>
+              ))}
+              {f.pmId && !pms.some((u) => u.id === f.pmId) && (
+                <option value={f.pmId}>(akun nonaktif)</option>
+              )}
+            </select>
+          </Field>
+          <Field label="Tim lapangan" hint="mis. Tim Pak Slamet — untuk beban tim">
+            <input
+              className={inputCls}
+              value={f.tim ?? ""}
+              maxLength={80}
+              onChange={(e) => set("tim", e.target.value)}
             />
           </Field>
           <Field label="Status">
