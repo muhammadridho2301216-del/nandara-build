@@ -101,36 +101,7 @@ export async function downloadEstimatePdf(d: EstimateData): Promise<void> {
   doc.setFont("helvetica", "normal");
   y += 36;
 
-  // Termin
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.text("Simulasi pembayaran bertahap", M, y);
-  doc.setFont("helvetica", "normal");
-  y += 4;
-  doc.setFontSize(9);
-  doc.setTextColor(...C.abu);
-  y += 4;
-  doc.text("Tahap", M, y);
-  doc.text("Porsi", 128, y, { align: "right" });
-  doc.text("Kisaran", W - M, y, { align: "right" });
-  y += 2;
-  doc.setFontSize(10);
-  d.termin.forEach((t, i) => {
-    doc.setDrawColor(...C.garis);
-    doc.line(M, y, W - M, y);
-    y += 7;
-    doc.setTextColor(...C.arang);
-    doc.text(`${i + 1}. ${t.label}`, M, y, { maxWidth: 92 });
-    doc.text(`${t.persen}%`, 128, y, { align: "right" });
-    doc.text(
-      `${formatRupiah((d.min * t.persen) / 100)} – ${formatRupiah((d.max * t.persen) / 100)}`,
-      W - M,
-      y,
-      { align: "right" },
-    );
-    y += 3;
-  });
-  doc.line(M, y, W - M, y);
+  // Termin: rincian tidak dicantumkan — skemanya menyesuaikan nilai proyek (lihat Catatan).
 
   // Catatan
   y += 10;
@@ -144,7 +115,7 @@ export async function downloadEstimatePdf(d: EstimateData): Promise<void> {
   const notes = [
     `Angka di atas adalah kisaran umum (harga acuan diperbarui ${d.updated}), bukan penawaran harga.`,
     "Biaya pasti ditentukan dari RAB rinci (volume × harga satuan per item pekerjaan) setelah survei lokasi.",
-    "Skema termin di atas adalah simulasi. Skema final tertulis di SPK resmi.",
+    "Skema termin pembayaran menyesuaikan nilai proyek. Skema final tertulis di SPK resmi.",
     "Survei lokasi dan konsultasi gratis, tanpa kewajiban melanjutkan.",
   ];
   y += 6;
