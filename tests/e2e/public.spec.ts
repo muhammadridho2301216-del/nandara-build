@@ -73,9 +73,10 @@ test.describe("kalkulator estimasi", () => {
     const area = page.getByLabel("Luas dalam meter persegi");
     await area.fill("120");
     await area.blur();
-    // Renovasi premium bawaan: 5–7,5 jt/m² × 120 m²
-    await expect(page.getByText("Rp 600.000.000 – Rp 900.000.000")).toBeVisible();
-    await expect(page.locator("ol li").filter({ hasText: "%" })).toHaveCount(4);
+    // Renovasi premium bawaan (harga revisi pemilik): 7,5–10 jt/m² × 120 m²
+    await expect(page.getByText("Rp 900.000.000 – Rp 1.200.000.000")).toBeVisible();
+    // Rincian termin sengaja tidak ditampilkan (skema final tertulis di SPK).
+    await expect(page.getByRole("heading", { name: "Pembayaran bertahap" })).toBeVisible();
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
