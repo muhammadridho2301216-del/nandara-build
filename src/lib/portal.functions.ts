@@ -12,6 +12,7 @@ import {
   type PortalView,
 } from "./portal-types";
 import type { ActivityEntry } from "./activity";
+import { toPublicComment, type MediaComment, type PublicComment } from "./comments";
 import { can, type Access } from "./roles";
 
 async function requireAccess(need: Access) {
@@ -90,6 +91,19 @@ export const portalLogout = createServerFn({ method: "POST" }).handler(async () 
   return { ok: true };
 });
 
+/** Komentar media proyek milik klien yang sedang masuk (FR-W4). */
+export const getPortalComments = createServerFn({ method: "GET" }).handler(
+  async (): Promise<PublicComment[]> => {
+    const { adminEnabled, getPortalSession } = await import("@/server/admin-auth");
+    if (!adminEnabled()) return [];
+    const projectId = (await getPortalSession()).data.projectId;
+    const project = projectId ? await (await store()).get(projectId) : undefined;
+    if (!project || !project.aktif) throw new Error("Tidak diizinkan");
+    const { getCommentStore } = await import("@/server/comments-store");
+    return (await getCommentStore().listByProject(project.id)).map(toPublicComment);
+  },
+);
+
 /* ───────────── Admin ───────────── */
 
 export const adminListClientProjects = createServerFn({ method: "GET" }).handler(
@@ -137,8 +151,15 @@ export const adminDeleteClientProject = createServerFn({ method: "POST" })
     if (project) {
       const { getContentStores } = await import("@/server/content-store");
       const { projectFileIds } = await import("./portal-types");
+      const { getCommentStore } = await import("@/server/comments-store");
       const media = getContentStores().privateMedia;
-      await Promise.all([...projectFileIds(project)].map((id) => media.remove(id)));
+      // Komentar & lampirannya ikut dihapus.
+      const comments = await getCommentStore().removeByProject(project.id);
+      const ids = [
+        ...projectFileIds(project),
+        ...comments.flatMap((c) => (c.lampiran ? [c.lampiran.id] : [])),
+      ];
+      await Promise.all(ids.map((id) => media.remove(id)));
     }
     return { ok: true };
   });
@@ -171,4 +192,13 @@ export const adminListActivity = createServerFn({ method: "GET" })
     await requireAccess("lihat");
     const { getActivityStore } = await import("@/server/activity-store");
     return getActivityStore().listByProject(data.projectId);
+  });
+
+/** Semua komentar media satu proyek, untuk tim di admin (FR-W4). */
+export const adminListComments = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ projectId: z.string().min(1).max(64) }))
+  .handler(async ({ data }): Promise<MediaComment[]> => {
+    await requireAccess("lihat");
+    const { getCommentStore } = await import("@/server/comments-store");
+    return getCommentStore().listByProject(data.projectId);
   });

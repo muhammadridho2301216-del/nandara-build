@@ -30,4 +30,5 @@ export const contentTables = {
   privateBucket: process.env["APPWRITE_PORTAL_BUCKET_ID"] ?? "portal",
   adminUsers: process.env["APPWRITE_ADMIN_USERS_TABLE_ID"] ?? "admin_users",
   activityLog: process.env["APPWRITE_ACTIVITY_LOG_TABLE_ID"] ?? "activity_log",
+  mediaComments: process.env["APPWRITE_MEDIA_COMMENTS_TABLE_ID"] ?? "media_comments",
 };

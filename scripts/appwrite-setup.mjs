@@ -240,6 +240,37 @@ await step(`tabel "${activityTable}"`, () =>
   );
 }
 
+/* ── Komentar per foto/video galeri (FR-W4) ── */
+const commentsTable = process.env.APPWRITE_MEDIA_COMMENTS_TABLE_ID ?? "media_comments";
+await step(`tabel "${commentsTable}"`, () =>
+  db.createTable(databaseId, commentsTable, "Komentar media", [], false, true),
+);
+{
+  const c = col(commentsTable);
+  await c.str("projectId", 64, true);
+  await c.str("mediaId", 64, true);
+  await c.str("parentId", 64); // kosong = komentar akar thread
+  await step(`${commentsTable}.penulis`, () =>
+    db.createEnumColumn(databaseId, commentsTable, "penulis", ["klien", "tim"], true),
+  );
+  await c.str("penulisNama", 100, true);
+  await c.str("penulisRole", 20, true);
+  await c.str("penulisUsername", 64);
+  await c.str("isi", 2000);
+  await c.str("lampiranId", 64);
+  await c.str("lampiranNama", 200);
+  await c.str("lampiranMime", 60);
+  await new Promise((r) => setTimeout(r, 3000));
+  await step("index komentar per proyek", () =>
+    db.createIndex(databaseId, commentsTable, "idx_project", TablesDBIndexType.Key, ["projectId"]),
+  );
+  await step("index lampiran komentar", () =>
+    db.createIndex(databaseId, commentsTable, "idx_lampiran", TablesDBIndexType.Key, [
+      "lampiranId",
+    ]),
+  );
+}
+
 /* ── Bucket privat portal (foto/video galeri, foto laporan & dokumen klien) ── */
 const portalBucket = process.env.APPWRITE_PORTAL_BUCKET_ID ?? "portal";
 const portalExt = ["jpg", "jpeg", "png", "webp", "pdf", "mp4", "mov", "webm"];
@@ -275,6 +306,7 @@ for (const [k, v] of [
   ["APPWRITE_CLIENT_PROJECTS_TABLE_ID", clientTable],
   ["APPWRITE_ADMIN_USERS_TABLE_ID", usersTable],
   ["APPWRITE_ACTIVITY_LOG_TABLE_ID", activityTable],
+  ["APPWRITE_MEDIA_COMMENTS_TABLE_ID", commentsTable],
   ["APPWRITE_MEDIA_BUCKET_ID", bucketId],
   ["APPWRITE_PORTAL_BUCKET_ID", portalBucket],
 ]) {

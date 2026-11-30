@@ -23,10 +23,19 @@ export const Route = createFileRoute("/api/portal/file/$id")({
         if (!(await hasAnyAccess(["proyek", "lihat"]))) {
           const projectId = (await getPortalSession()).data.projectId;
           const project = projectId ? await getClientProjectStore().get(projectId) : undefined;
-          if (!project || !project.aktif || !projectFileIds(project).has(id)) {
+          if (!project || !project.aktif) {
             return new Response("Tidak diizinkan", { status: 403 });
           }
-          docName =
+          if (!projectFileIds(project).has(id)) {
+            // Lampiran komentar (FR-W4) hanya untuk klien pemilik proyek komentar itu.
+            const { getCommentStore } = await import("@/server/comments-store");
+            const comment = await getCommentStore().findByAttachment(id);
+            if (!comment || comment.projectId !== project.id) {
+              return new Response("Tidak diizinkan", { status: 403 });
+            }
+            docName = comment.lampiran?.nama.replace(/\.[^.]+$/, "") || undefined;
+          }
+          docName ??=
             project.dokumen.find((d) => d.id === id)?.nama ??
             (project.galeri.find((g) => g.id === id)?.nama.replace(/\.[^.]+$/, "") || undefined);
         }

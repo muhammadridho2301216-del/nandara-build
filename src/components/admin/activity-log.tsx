@@ -44,7 +44,9 @@ export function ActivityLog({ projectId }: { projectId: string }) {
           </span>
           <span className="text-arang">
             {e.actorNama}
-            <span className="block text-xs text-abu">{ROLE_LABEL[e.actorRole] ?? e.actorRole}</span>
+            <span className="block text-xs text-abu">
+              {e.actorRole === "klien" ? "Klien" : (ROLE_LABEL[e.actorRole] ?? e.actorRole)}
+            </span>
           </span>
           <span className="text-beton">
             <span className="mr-2 rounded-full bg-pasir px-2 py-0.5 text-xs text-arang">

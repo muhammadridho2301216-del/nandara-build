@@ -41,6 +41,7 @@ import { formatRupiah } from "@/lib/utils";
 import { ProgressEditor } from "./progress-editor";
 import { Btn, Field, inputCls } from "./ui";
 import { ActivityLog } from "./activity-log";
+import { CommentsAdmin } from "./comments-admin";
 import { GalleryAdmin } from "./gallery-admin";
 import { uploadDocument, uploadGalleryFile } from "./upload";
 
@@ -925,6 +926,20 @@ function Editor({
             Akses portal klien aktif
           </label>
         </fieldset>
+
+        {initial.id && (
+          <Section title="Komentar media">
+            <p className="-mt-2 mb-3 text-sm text-abu">
+              Pertanyaan & catatan klien pada foto/video galeri. Balas di sini — tidak ada
+              notifikasi WhatsApp/email, jadi cek bagian ini secara berkala.
+            </p>
+            <CommentsAdmin
+              projectId={initial.id}
+              galeri={initial.galeri ?? []}
+              canPost={access === "ubah"}
+            />
+          </Section>
+        )}
 
         {initial.id && (
           <Section title="Log aktivitas (internal)">

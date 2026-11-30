@@ -8,11 +8,16 @@ import {
   Loader2,
   LogOut,
   MapPin,
+  MessageSquare,
+  X,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Wordmark } from "@/components/site/header";
+import { MediaComments } from "@/components/site/media-comments";
+import { postCommentTo } from "@/lib/comments-client";
 import { SortToggle, type Urut } from "@/components/site/sort-toggle";
+import { countByMedia, type PublicComment } from "@/lib/comments";
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
 import { waLink } from "@/content/site";
 import {
@@ -27,7 +32,12 @@ import {
   type GaleriItem,
   type PortalView,
 } from "@/lib/portal-types";
-import { getPortalState, portalLogin, portalLogout } from "@/lib/portal.functions";
+import {
+  getPortalComments,
+  getPortalState,
+  portalLogin,
+  portalLogout,
+} from "@/lib/portal.functions";
 import { cn, formatRupiah } from "@/lib/utils";
 
 export const Route = createFileRoute("/pantau")({
@@ -222,6 +232,20 @@ function Card({
 function GalleryCard({ items }: { items: GaleriItem[] }) {
   const [urut, setUrut] = useState<Urut>("terbaru");
   const shown = sortGaleri(items, urut);
+  // Komentar per media (FR-W4).
+  const [comments, setComments] = useState<PublicComment[]>([]);
+  const [open, setOpen] = useState("");
+  useEffect(() => {
+    if (items.length === 0) return;
+    getPortalComments()
+      .then(setComments)
+      .catch(() => undefined);
+  }, [items.length]);
+  const counts = countByMedia(comments);
+  const selected = items.find((g) => g.id === open);
+  const labelOf = (g: GaleriItem) =>
+    g.nama ||
+    `${g.jenis === "video" ? "Video" : "Foto"} ${g.tanggal ? formatDate(g.tanggal) : ""}`.trim();
   return (
     <Card title="Galeri dokumentasi">
       {items.length === 0 ? (
@@ -272,10 +296,56 @@ function GalleryCard({ items }: { items: GaleriItem[] }) {
                       </span>
                     )}
                   </figcaption>
+                  <button
+                    type="button"
+                    aria-expanded={open === g.id}
+                    aria-label={`Komentar ${labelOf(g)}`}
+                    onClick={() => setOpen(open === g.id ? "" : g.id)}
+                    className={cn(
+                      "mt-1 inline-flex items-center gap-1.5 text-xs underline-offset-4 hover:underline",
+                      open === g.id ? "text-arang" : "text-emas-ink",
+                    )}
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" aria-hidden />
+                    Komentar{counts[g.id] ? ` (${counts[g.id]})` : ""}
+                  </button>
                 </figure>
               </li>
             ))}
           </ul>
+          {selected && (
+            <section
+              aria-label={`Komentar untuk ${labelOf(selected)}`}
+              className="mt-5 border-t border-batu pt-5"
+            >
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="min-w-0 truncate text-[1.0625rem] text-arang">
+                  Komentar · {labelOf(selected)}
+                </h3>
+                <button
+                  type="button"
+                  aria-label="Tutup komentar"
+                  onClick={() => setOpen("")}
+                  className="rounded-md p-2 hover:bg-pasir"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <MediaComments
+                mediaId={selected.id}
+                comments={comments}
+                onPost={async ({ isi, file, parentId }) => {
+                  const c = await postCommentTo(
+                    "/api/portal/comments",
+                    { mediaId: selected.id, isi, parentId },
+                    file,
+                  );
+                  setComments((xs) => [...xs, c]);
+                  return c;
+                }}
+              />
+            </section>
+          )}
         </>
       )}
     </Card>
