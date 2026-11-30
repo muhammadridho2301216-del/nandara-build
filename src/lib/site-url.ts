@@ -19,4 +19,5 @@ export const PUBLIC_PATHS = [
   { path: "/proses", priority: "0.8" },
   { path: "/kontak", priority: "0.8" },
   { path: "/tentang", priority: "0.6" },
+  { path: "/kebijakan-privasi", priority: "0.3" },
 ] as const;
