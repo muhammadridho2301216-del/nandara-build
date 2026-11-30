@@ -188,29 +188,13 @@ export function Estimator({ pricing }: { pricing: PricingSettings }) {
         </div>
       </div>
 
-      {/* Simulasi termin */}
+      {/* Termin: rincian tidak ditampilkan — skemanya menyesuaikan nilai proyek */}
       <div className="border-t border-batu p-6 sm:p-8">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h3 className="text-lg font-normal text-arang">Simulasi pembayaran bertahap</h3>
-          <p className="text-sm text-abu">Skema final tertulis di SPK</p>
-        </div>
-        <ol className="mt-4">
-          {pricing.termin.map((t, i) => (
-            <li
-              key={t.label}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 border-t border-batu py-3 text-[0.9375rem] sm:grid-cols-[1fr_4rem_auto]"
-            >
-              <span className="text-beton">
-                <span className="font-mono text-sm text-abu">{i + 1}.</span> {t.label}
-              </span>
-              <span className="tabular text-right text-abu sm:order-none">{t.persen}%</span>
-              <span className="tabular col-span-2 text-arang sm:col-span-1 sm:text-right">
-                {formatRupiahShort((min * t.persen) / 100)} –{" "}
-                {formatRupiahShort((max * t.persen) / 100)}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <h3 className="text-lg font-normal text-arang">Pembayaran bertahap</h3>
+        <p className="mt-2 text-[0.9375rem] text-beton">
+          Skema termin pembayaran menyesuaikan nilai proyek dan kesepakatan bersama — rincian
+          finalnya tertulis di SPK sebelum pekerjaan dimulai.
+        </p>
       </div>
     </div>
   );

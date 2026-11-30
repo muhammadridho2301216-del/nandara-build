@@ -17,9 +17,10 @@ export type TerminStep = { label: string; persen: number };
 export type PricingSettings = { updated: string; jobs: PriceJob[]; termin: TerminStep[] };
 
 /**
- * Nilai awal. Bangun baru mengacu kisaran umum pasar 2026
- * (standar ±Rp4–5 jt/m², menengah ±Rp5,5–7 jt/m²). Renovasi & skema termin
- * adalah CONTOH awal — sesuaikan dari admin.
+ * Nilai awal (revisi pemilik, November 2026). Bangun rumah baru: standar
+ * Rp3–4,5 jt/m², menengah Rp4,5–6 jt/m², premium Rp6–10 jt/m². Renovasi
+ * total memakai acuan bangun baru sebelumnya (±Rp1 jt/m² lebih mahal dari
+ * bangun baru). Harga live diatur dari /admin → Harga & termin.
  */
 export const DEFAULT_PRICING: PricingSettings = {
   updated: "November 2026",
@@ -28,18 +29,18 @@ export const DEFAULT_PRICING: PricingSettings = {
       id: "bangun",
       label: "Bangun rumah baru",
       tiers: {
-        standar: [4_000_000, 5_000_000],
-        menengah: [5_500_000, 7_000_000],
-        premium: [7_500_000, 10_000_000],
+        standar: [3_000_000, 4_500_000],
+        menengah: [4_500_000, 6_000_000],
+        premium: [6_000_000, 10_000_000],
       },
     },
     {
       id: "renovasi",
       label: "Renovasi total",
       tiers: {
-        standar: [2_500_000, 3_500_000],
-        menengah: [3_500_000, 5_000_000],
-        premium: [5_000_000, 7_500_000],
+        standar: [4_000_000, 5_000_000],
+        menengah: [5_500_000, 7_000_000],
+        premium: [7_500_000, 10_000_000],
       },
     },
   ],

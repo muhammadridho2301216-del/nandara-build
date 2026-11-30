@@ -116,10 +116,15 @@ export function Header() {
       </div>
 
       {open && (
+        // Bukan `fixed`: header memakai backdrop-blur, dan backdrop-filter
+        // menjadikan header kotak pembungkus elemen fixed di dalamnya —
+        // menu fixed akan terpotong setinggi header (tidak terlihat).
+        // `absolute` terhadap header sticky membuat menu selalu menempel
+        // tepat di bawah bilah header dan menutupi sisa layar.
         <nav
           id="menu-mobile"
           aria-label="Navigasi utama"
-          className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-kapur px-5 pb-8 pt-2 lg:hidden"
+          className="absolute inset-x-0 top-full z-50 h-[calc(100dvh-4rem)] overflow-y-auto border-t border-garis bg-kapur px-5 pb-8 pt-2 lg:hidden"
         >
           <ul>
             {NAV.map((item) => (

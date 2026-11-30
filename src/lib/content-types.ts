@@ -12,6 +12,8 @@ export const PROJECT_TYPES = [
   "Renovasi fasad",
   "Tambah lantai",
   "Interior",
+  "Kanopi",
+  "Kolam renang",
   "Desain arsitektur",
 ] as const;
 

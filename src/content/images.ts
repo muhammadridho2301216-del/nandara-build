@@ -1,6 +1,6 @@
 /**
  * Foto situs dalam format WebP (800 px & 1600 px) untuk srcset responsif.
- * TODO: ganti dengan foto proyek asli Nandara (design.md §6).
+ * Foto dokumentasi proyek asli Nandara Build (November 2026).
  */
 import detailMaterial800 from "@/assets/detail-material-800.webp";
 import detailMaterial from "@/assets/detail-material.webp";

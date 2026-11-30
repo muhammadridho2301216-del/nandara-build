@@ -104,7 +104,7 @@ function Hero() {
     >
       <Photo
         image={IMAGES.heroVilla}
-        alt="Fasad rumah modern dua lantai"
+        alt="Fasad rumah modern hasil pembangunan Nandara Build"
         sizes="100vw"
         priority
         className="absolute inset-0 -z-10 h-full w-full object-cover"
