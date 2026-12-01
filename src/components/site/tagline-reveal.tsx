@@ -67,7 +67,7 @@ export function TaglineReveal() {
               if (el) refs.current.set(word.id, el);
               else refs.current.delete(word.id);
             }}
-            className="transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{ opacity: active[word.id] ? 1 : 0.28 }}
           >
             {word.text}

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
@@ -94,59 +96,41 @@ function linkTarget(href: string) {
   return href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {};
 }
 
-const buttonBase =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[0.9375rem] font-medium transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]";
-
-/** Tombol primer kapsul emas (kontras 7,3:1 dengan teks arang). */
+/**
+ * §16: GoldButton/OutlineButton/GhostButton kini pembungkus tipis ui Button (shadcn)
+ * agar semua halaman lama otomatis memakai komponen ui/ tanpa perubahan pemakaian.
+ */
 export function GoldButton({ href, children, className }: ButtonProps) {
   return (
-    <a
-      href={href}
-      {...linkTarget(href)}
-      className={cn(
-        buttonBase,
-        "bg-emas text-arang hover:bg-emas-muda focus-visible:outline-emas-ink",
-        className,
-      )}
-    >
-      {children}
-    </a>
+    <Button asChild variant="pillGold" className={className}>
+      <a href={href} {...linkTarget(href)}>
+        {children}
+      </a>
+    </Button>
   );
 }
 
-/** Tombol sekunder kapsul tenang (adaptif untuk latar terang maupun gelap). */
 export function OutlineButton({ href, children, className, tone = "light" }: ButtonProps) {
   return (
-    <a
-      href={href}
-      {...linkTarget(href)}
-      className={cn(
-        buttonBase,
-        tone === "dark"
-          ? "border border-kapur/35 bg-transparent text-kapur hover:border-kapur hover:bg-kapur/10 focus-visible:outline-emas"
-          : "border border-arang/25 bg-transparent text-arang hover:border-arang hover:bg-arang hover:text-kapur focus-visible:outline-emas-ink",
-        className,
-      )}
+    <Button
+      asChild
+      variant={tone === "dark" ? "pillOutlineDark" : "pillOutlineLight"}
+      className={className}
     >
-      {children}
-    </a>
+      <a href={href} {...linkTarget(href)}>
+        {children}
+      </a>
+    </Button>
   );
 }
 
-/** Tombol sekunder di atas foto penuh/gelap. */
 export function GhostButton({ href, children, className }: ButtonProps) {
   return (
-    <a
-      href={href}
-      {...linkTarget(href)}
-      className={cn(
-        buttonBase,
-        "border border-kapur/45 bg-arang/40 text-kapur hover:border-kapur hover:bg-kapur hover:text-arang focus-visible:outline-emas",
-        className,
-      )}
-    >
-      {children}
-    </a>
+    <Button asChild variant="pillOutlineDark" className={className}>
+      <a href={href} {...linkTarget(href)}>
+        {children}
+      </a>
+    </Button>
   );
 }
 
@@ -392,8 +376,8 @@ export function MeasureLine(_: { label: string; tone?: "light" | "dark"; classNa
 /** Penanda konten contoh — agar tidak dikira data asli. */
 export function SampleBadge({ children = "Contoh ilustrasi" }: { children?: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-pasir px-3 py-1 text-xs font-medium text-bata">
+    <Badge variant="default" className="text-xs text-bata">
       {children}
-    </span>
+    </Badge>
   );
 }

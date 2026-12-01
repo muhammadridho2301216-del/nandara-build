@@ -4,7 +4,10 @@ import { ArrowUpRight } from "lucide-react";
 import { ArticleCard } from "@/components/site/article-card";
 import { Estimator } from "@/components/site/estimator";
 import { FaqList } from "@/components/site/faq";
-import { GoldButton, OutlineButton } from "@/components/site/nandara";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Reveal } from "@/components/site/reveal";
 import { TaglineReveal } from "@/components/site/tagline-reveal";
 import { IMAGES, type ResponsiveImage } from "@/content/images";
 import { CONTACT, REASONS, SERVICES, SITE, waLink } from "@/content/site";
@@ -96,7 +99,7 @@ function Photo({
 /* ── 1. Hero (DNA Steevlp): foto cerah tajam, pill badge, CTA pill putih + lingkaran emas, kartu mini pantau ── */
 function Hero() {
   return (
-    <section id="home" className="px-3 pb-16 pt-3 sm:px-5 lg:pb-20">
+    <section id="home" data-shadcn="homepage-v16" className="px-3 pb-16 pt-3 sm:px-5 lg:pb-20">
       <div className="relative">
         <div className="relative isolate flex min-h-[540px] flex-col justify-end overflow-hidden rounded-[24px] bg-arang sm:min-h-[620px] lg:min-h-[680px]">
           <Photo
@@ -114,14 +117,13 @@ function Hero() {
 
           <div className="flex flex-col gap-8 p-6 pb-24 sm:p-10 sm:pb-24 md:p-14 md:pb-24 lg:pb-14">
             <div className="max-w-[560px]">
-              <Link
-                to="/proses"
-                className="inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-medium text-arang transition-colors hover:bg-kapur"
-              >
-                <span>Survei gratis Jawa Timur</span>
-                <span aria-hidden className="text-emas-ink">
-                  →
-                </span>
+              <Link to="/proses" className="inline-flex">
+                <Badge variant="photo" className="px-3.5 py-1.5 text-xs hover:bg-kapur">
+                  Survei gratis Jawa Timur
+                  <span aria-hidden className="text-emas-ink">
+                    →
+                  </span>
+                </Badge>
               </Link>
 
               <h1 className="heading-1 mt-4 text-white">
@@ -135,27 +137,25 @@ function Hero() {
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href={waLink("konsultasi dan survei gratis")}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-12 items-center justify-between gap-5 rounded-full bg-white py-1.5 pl-6 pr-1.5 text-sm font-semibold text-arang transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02] active:scale-[0.98]"
+                <Button
+                  asChild
+                  variant="pillWhite"
+                  className="justify-between gap-5 py-1.5 pl-6 pr-1.5 text-sm"
                 >
-                  <span>Konsultasi Gratis</span>
-                  <span
-                    aria-hidden
-                    className="grid h-9 w-9 place-items-center rounded-full bg-emas text-arang"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </a>
+                  <a href={waLink("konsultasi dan survei gratis")} target="_blank" rel="noreferrer">
+                    <span>Konsultasi Gratis</span>
+                    <span
+                      aria-hidden
+                      className="grid h-9 w-9 place-items-center rounded-full bg-emas text-arang"
+                    >
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </a>
+                </Button>
 
-                <Link
-                  to="/portofolio"
-                  className="inline-flex min-h-12 items-center rounded-full border border-white/40 bg-arang/35 px-5 text-sm font-medium text-white transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:text-arang active:scale-[0.98]"
-                >
-                  Lihat Portofolio
-                </Link>
+                <Button asChild variant="pillOutlineDark" className="px-5 text-sm">
+                  <Link to="/portofolio">Lihat Portofolio</Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -199,17 +199,19 @@ function KeyStats({ projectCount }: { projectCount: number }) {
 
   return (
     <section aria-label="Angka komitmen Nandara Build" className="px-5 py-12 sm:px-8 md:py-16">
-      <dl className="grid grid-cols-2 gap-y-8 md:grid-cols-4 md:divide-x md:divide-batu/70">
-        {stats.map((s) => (
-          <div key={s.val} className="px-3 text-center md:px-6">
-            <dt className="sr-only">{s.desc}</dt>
-            <dd className="tabular text-3xl font-semibold tracking-tight text-arang md:text-4xl">
-              {s.val}
-            </dd>
-            <p className="mx-auto mt-2 max-w-[20ch] text-xs leading-relaxed text-abu">{s.desc}</p>
-          </div>
-        ))}
-      </dl>
+      <Reveal>
+        <dl className="grid grid-cols-2 gap-y-8 md:grid-cols-4 md:divide-x md:divide-batu/70">
+          {stats.map((s) => (
+            <div key={s.val} className="px-3 text-center md:px-6">
+              <dt className="sr-only">{s.desc}</dt>
+              <dd className="tabular text-3xl font-semibold tracking-tight text-arang md:text-4xl">
+                {s.val}
+              </dd>
+              <p className="mx-auto mt-2 max-w-[20ch] text-xs leading-relaxed text-abu">{s.desc}</p>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
     </section>
   );
 }
@@ -247,9 +249,9 @@ function ServicesSection() {
               className="absolute inset-x-0 bottom-0 h-3/5 bg-[linear-gradient(180deg,transparent_0%,rgb(28_26_23/0.86)_100%)]"
             />
 
-            <span className="relative z-10 w-fit rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-arang">
+            <Badge variant="photo" className="relative z-10">
               {s.short}
-            </span>
+            </Badge>
 
             <div className="relative z-10">
               <h3 className="text-lg font-semibold leading-snug text-white">{s.name}</h3>
@@ -348,20 +350,20 @@ function DarkWorkflowBlock() {
             sizes="(min-width: 1280px) 1160px, 94vw"
             className="aspect-[16/10] w-full object-cover md:aspect-[21/9]"
           />
-          <div className="p-4 sm:p-5 md:absolute md:bottom-5 md:right-5 md:max-w-[300px] md:rounded-2xl md:bg-white md:p-5 md:text-arang md:shadow-[var(--shadow-card)]">
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-emas md:text-emas-ink">
+          <Card className="rounded-none border-0 p-4 shadow-none sm:p-5 md:absolute md:bottom-5 md:right-5 md:max-w-[300px] md:rounded-2xl md:p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-emas-ink">
               Portal Pantau Klien
             </p>
-            <p className="mt-1.5 text-sm font-semibold leading-snug text-kapur md:text-arang">
+            <p className="mt-1.5 text-sm font-semibold leading-snug text-arang">
               Pantau progres proyek tanpa harus bolak-balik ke lokasi
             </p>
             <Link
               to="/pantau"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emas underline underline-offset-4 md:text-emas-ink"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emas-ink underline underline-offset-4"
             >
               Buka portal /pantau →
             </Link>
-          </div>
+          </Card>
         </div>
       </div>
     </section>
@@ -481,7 +483,9 @@ function FeaturedProjects({ projects }: { projects: Project[] }) {
       )}
 
       <div className="mt-8 text-center">
-        <OutlineButton href="/portofolio">Lihat Semua Proyek</OutlineButton>
+        <Button asChild variant="pillOutlineLight">
+          <a href="/portofolio">Lihat Semua Proyek</a>
+        </Button>
       </div>
     </section>
   );
@@ -533,10 +537,14 @@ function WhyUsAndTestimonials({ items }: { items: Testimonial[] }) {
             </ul>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <GoldButton href={waLink("konsultasi dan survei gratis")}>
-                Jadwalkan Survei Gratis
-              </GoldButton>
-              <OutlineButton href="/proses">Pelajari Isi SPK</OutlineButton>
+              <Button asChild variant="pillGold">
+                <a href={waLink("konsultasi dan survei gratis")} target="_blank" rel="noreferrer">
+                  Jadwalkan Survei Gratis
+                </a>
+              </Button>
+              <Button asChild variant="pillOutlineLight">
+                <a href="/proses">Pelajari Isi SPK</a>
+              </Button>
             </div>
           </div>
         </div>
@@ -588,9 +596,9 @@ function EstimateAndFaq({ pricing, articles }: { pricing: PricingSettings; artic
             <h2 className="heading-3 text-arang">
               Panduan Sebelum <span className="text-emas-ink">Membangun</span>
             </h2>
-            <OutlineButton href="/artikel" className="self-start md:self-auto">
-              Semua Artikel
-            </OutlineButton>
+            <Button asChild variant="pillOutlineLight" className="self-start md:self-auto">
+              <a href="/artikel">Semua Artikel</a>
+            </Button>
           </div>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {articles.slice(0, 3).map((a) => (

@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { CONTACT, NAV, SITE, waLink } from "@/content/site";
 import { cn } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
+
 import { LogoMark } from "./logo-mark";
-import { GoldButton } from "./nandara";
 import { WhatsAppIcon } from "./whatsapp-float";
 
 export function Wordmark({
@@ -83,20 +84,29 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <GoldButton href={waLink()} className="button-sm hidden min-h-11 px-5 lg:inline-flex">
-            Konsultasi gratis
-          </GoldButton>
+          <Button
+            asChild
+            variant="pillGold"
+            size="sm"
+            className="hidden min-h-11 px-5 lg:inline-flex"
+          >
+            <a href={waLink()} target="_blank" rel="noreferrer">
+              Konsultasi gratis
+            </a>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="icon"
             aria-label={open ? "Tutup menu" : "Buka menu"}
             aria-expanded={open}
             aria-controls="menu-mobile"
             onClick={() => setOpen((v) => !v)}
-            className="grid h-11 w-11 place-items-center rounded-full border border-batu bg-white text-arang transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 lg:hidden"
+            className="rounded-full border-batu bg-white normal-case tracking-normal lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -120,10 +130,12 @@ export function Header() {
             ))}
           </ul>
           <div className="mt-8">
-            <GoldButton href={waLink()} className="w-full">
-              <WhatsAppIcon className="h-5 w-5" />
-              Konsultasi gratis via WhatsApp
-            </GoldButton>
+            <Button asChild variant="pillGold" className="w-full">
+              <a href={waLink()} target="_blank" rel="noreferrer">
+                <WhatsAppIcon className="h-5 w-5" />
+                Konsultasi gratis via WhatsApp
+              </a>
+            </Button>
             <p className="caption-2 mt-4 text-center font-mono text-abu">
               {CONTACT.whatsappDisplay}
             </p>

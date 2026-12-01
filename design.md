@@ -424,3 +424,14 @@ Menggantikan aturan kaku di §14 (sudut `2px`, judul serba `UPPERCASE`, bingkai 
 - Font self-hosted Plus Jakarta Sans + JetBrains Mono.
 - Kunci zoom cubit (`maximum-scale=1, user-scalable=no` di `__root.tsx` + `touch-action: pan-x pan-y` di `styles.css`).
 - Dilarang: gradasi pastel, blob/organik, emoji sebagai ikon, teks outline, starburst, glassmorphism, serif miring di judul, eyebrow `"01 — LABEL"`, dan deretan kartu ikon berulang.
+
+---
+
+## 16. Migrasi shadcn + Gaya Referensi (keputusan pemilik, 1 Des 2026)
+
+Pemilik memerintahkan homepage dirombak ke shadcn penuh dengan gaya referensi Steevlp × galeri interior.
+
+- **Komponen ui/**: homepage, header, dan footer memakai komponen dari `src/components/ui/` (Button varian pill `pillGold`/`pillWhite`/`pillOutlineLight`/`pillOutlineDark`, Badge, Card). Varian Button lama (default/primary/dark/outline/secondary/ghost/destructive/link) dipertahankan untuk form/admin. `GoldButton`/`OutlineButton`/`GhostButton` di `nandara.tsx` menjadi pembungkus tipis ui Button agar halaman lain ikut bermigrasi tanpa perubahan pemakaian. Variabel shadcn dipetakan ke palet resmi (§15.2) di `styles.css` — warna slate bawaan tidak dipakai sebagai warna tampil.
+- **Motion beUI**: token `--ease-out: cubic-bezier(0.16,1,0.3,1)`, `--ease-in-out: cubic-bezier(0.77,0,0.175,1)`, `--ease-drawer: cubic-bezier(0.32,0.72,0,1)`; tekan scale 0.97 dalam 100–160ms; animasi hanya `transform`+`opacity`; reveal scroll memakai paket `motion` (`motion/react`, `useReducedMotion`) lewat komponen `Reveal`; reduced-motion adalah state terdesain (tanpa transform besar). Registry `@beui` didaftarkan di `components.json`; instalasi komponen beUI lewat registry hanya bila jaringan menjangkau indeks live-nya.
+- **Referensi komposisi**: Steevlp (hero foto terang full-bleed, CTA pill putih + lingkaran emas, strip statistik di bawah hero, kartu foto bertag pill, satu blok gelap berisi langkah kerja + foto lapangan) × galeri interior (kartu proyek besar dengan label di bawah kartu, stagger desktop/swipe HP, testimoni split, wordmark footer raksasa).
+- §14.5 (aturan font) dan kunci zoom cubit tetap berlaku keras dan tidak diubah oleh bagian ini.

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Instagram } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { CONTACT, NAV, SITE, waLink } from "@/content/site";
 
 import { WhatsAppIcon } from "./whatsapp-float";
@@ -21,20 +22,21 @@ export function Footer() {
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-kapur/70">
               RAB rinci dan SPK resmi sebelum DP, survei gratis. Melayani {SITE.area}.
             </p>
-            <a
-              href={waLink("konsultasi dan survei gratis")}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-arang transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-kapur active:scale-[0.98]"
+            <Button
+              asChild
+              variant="pillWhite"
+              className="mt-6 min-h-11 gap-3 py-1.5 pl-5 pr-1.5 text-sm"
             >
-              <span>Konsultasi Gratis</span>
-              <span
-                aria-hidden
-                className="grid h-8 w-8 place-items-center rounded-full bg-emas text-arang"
-              >
-                <ArrowUpRight className="h-4 w-4" />
-              </span>
-            </a>
+              <a href={waLink("konsultasi dan survei gratis")} target="_blank" rel="noreferrer">
+                <span>Konsultasi Gratis</span>
+                <span
+                  aria-hidden
+                  className="grid h-8 w-8 place-items-center rounded-full bg-emas text-arang"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </a>
+            </Button>
           </div>
 
           <div>
