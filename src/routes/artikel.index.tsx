@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { ArticleCard } from "@/components/site/article-card";
+import { CategoryFilter } from "@/components/site/category-filter";
 import { GoldButton, Section } from "@/components/site/nandara";
 import { CtaBand, PageHero } from "@/components/site/page-hero";
 import { SITE, waLink } from "@/content/site";
 import { getPublishedArticles } from "@/lib/content.functions";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/artikel/")({
   head: () => ({
@@ -50,24 +50,13 @@ function ArtikelPage() {
         ) : (
           <>
             {cats.length > 2 && (
-              <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter kategori">
-                {cats.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    aria-pressed={filter === c}
-                    onClick={() => setFilter(c)}
-                    className={cn(
-                      "rounded-full border px-4 py-2 text-sm transition-colors",
-                      filter === c
-                        ? "border-arang bg-arang text-kapur"
-                        : "border-batu bg-white text-beton hover:border-abu",
-                    )}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
+              <CategoryFilter
+                options={cats}
+                value={filter}
+                onChange={setFilter}
+                label="Kategori"
+                groupLabel="Filter kategori"
+              />
             )}
             <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((a) => (

@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
+import { CategoryFilter } from "@/components/site/category-filter";
 import { GoldButton, Section } from "@/components/site/nandara";
 import { CtaBand, PageHero } from "@/components/site/page-hero";
 import { ProjectCard } from "@/components/site/project-card";
 import { SITE, waLink } from "@/content/site";
 import { getPublishedProjects } from "@/lib/content.functions";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/portofolio/")({
   head: () => ({
@@ -52,28 +52,13 @@ function PortofolioPage() {
         ) : (
           <>
             {types.length > 2 && (
-              <div
-                className="mb-10 flex flex-wrap gap-2"
-                role="group"
-                aria-label="Filter jenis pekerjaan"
-              >
-                {types.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={filter === t}
-                    onClick={() => setFilter(t)}
-                    className={cn(
-                      "rounded-full border px-4 py-2 text-sm transition-colors",
-                      filter === t
-                        ? "border-arang bg-arang text-kapur"
-                        : "border-batu bg-white text-beton hover:border-abu",
-                    )}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
+              <CategoryFilter
+                options={types}
+                value={filter}
+                onChange={setFilter}
+                label="Jenis pekerjaan"
+                groupLabel="Filter jenis pekerjaan"
+              />
             )}
             <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((p, i) => (

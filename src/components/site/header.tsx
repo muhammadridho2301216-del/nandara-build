@@ -49,7 +49,7 @@ const navLink =
   "title-4 whitespace-nowrap rounded-full px-3 py-2 text-beton transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-arang";
 const navActive = { className: "!bg-white !text-arang" };
 
-/** Header floating ringkas (landing-page-design B7): melayang di atas, mobile full-height. */
+/** Header floating ringkas (landing-page-design B7): pill melayang; menu HP = panel solid di bawah pill (§16.1). */
 export function Header() {
   const [open, setOpen] = useState(false);
   const main = NAV.filter((n) => !("footerOnly" in n));
@@ -67,7 +67,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5">
-      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 rounded-full border border-batu/60 bg-kapur/95 px-4 sm:px-5">
+      <div className="relative z-20 mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 rounded-full border border-batu/60 bg-kapur px-4 shadow-[0_8px_24px_-12px_rgb(28_26_23/0.25)] sm:px-5">
         <Link to="/" aria-label={`${SITE.name}, beranda`} onClick={() => setOpen(false)}>
           <Wordmark />
         </Link>
@@ -114,7 +114,7 @@ export function Header() {
         <nav
           id="menu-mobile"
           aria-label="Navigasi utama"
-          className="fixed inset-x-0 bottom-0 top-[76px] z-50 flex flex-col justify-between overflow-y-auto bg-kapur px-6 pb-10 pt-6 lg:hidden"
+          className="animate-in fade-in slide-in-from-top-1 fixed inset-x-3 top-[84px] z-10 flex max-h-[calc(100dvh-96px)] flex-col overflow-y-auto rounded-[24px] border border-batu bg-kapur px-6 pb-8 pt-4 shadow-[0_24px_48px_-12px_rgb(28_26_23/0.35),0_4px_12px_rgb(28_26_23/0.12)] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] sm:inset-x-5 lg:hidden"
         >
           <ul className="divide-y divide-batu/60">
             {NAV.map((item) => (
