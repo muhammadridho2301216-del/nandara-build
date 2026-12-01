@@ -455,19 +455,40 @@ function FeaturedProjects({ projects }: { projects: Project[] }) {
                   idx === 1 ? "md:mt-0" : "md:mt-10",
                 ].join(" ")}
               >
-                <div className="overflow-hidden rounded-[20px] bg-pasir">
+                <div className="relative overflow-hidden rounded-[20px] bg-pasir">
                   {cover ? (
-                    <img
-                      src={mediaUrl(cover.id, 800)}
-                      srcSet={`${mediaUrl(cover.id, 800)} 800w, ${mediaUrl(cover.id, 1200)} 1200w`}
-                      sizes="(min-width: 768px) 32vw, 80vw"
-                      alt={cover.alt || project.title}
-                      loading="lazy"
-                      className={[
-                        "w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105",
-                        idx === 1 ? "aspect-[4/5]" : "aspect-[4/4.5]",
-                      ].join(" ")}
-                    />
+                    cover.kind === "video" ? (
+                      <>
+                        <video
+                          src={mediaUrl(cover.id)}
+                          muted
+                          loop
+                          autoPlay
+                          playsInline
+                          preload="metadata"
+                          aria-label={cover.alt || project.title}
+                          className={[
+                            "w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105",
+                            idx === 1 ? "aspect-[4/5]" : "aspect-[4/4.5]",
+                          ].join(" ")}
+                        />
+                        <span className="label-mono absolute left-3 top-3 rounded-full bg-arang/85 px-2.5 py-1 text-kapur">
+                          Video
+                        </span>
+                      </>
+                    ) : (
+                      <img
+                        src={mediaUrl(cover.id, 800)}
+                        srcSet={`${mediaUrl(cover.id, 800)} 800w, ${mediaUrl(cover.id, 1200)} 1200w`}
+                        sizes="(min-width: 768px) 32vw, 80vw"
+                        alt={cover.alt || project.title}
+                        loading="lazy"
+                        className={[
+                          "w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105",
+                          idx === 1 ? "aspect-[4/5]" : "aspect-[4/4.5]",
+                        ].join(" ")}
+                      />
+                    )
                   ) : (
                     <div className={idx === 1 ? "aspect-[4/5]" : "aspect-[4/4.5]"} />
                   )}

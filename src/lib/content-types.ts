@@ -18,7 +18,14 @@ export const PROJECT_TYPES = [
 ] as const;
 
 export type ImageRole = "sebelum" | "sesudah" | "galeri";
-export type ProjectImage = { id: string; role: ImageRole; alt: string };
+export type MediaKind = "image" | "video";
+/** Item media proyek. `kind` absen pada data lama = gambar. Video hanya role "galeri" (§16.2). */
+export type ProjectImage = {
+  id: string;
+  role: ImageRole;
+  alt: string;
+  kind?: MediaKind | undefined;
+};
 
 export type Project = {
   id: string;
@@ -62,28 +69,42 @@ const imageSchema = z.object({
   id: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/),
   role: z.enum(["sebelum", "sesudah", "galeri"]),
   alt: z.string().max(200),
+  kind: z.enum(["image", "video"]).optional(),
 });
 
-export const projectInputSchema = z.object({
-  id: z.string().max(64).optional(),
-  title: z.string().trim().min(3, "Judul minimal 3 karakter").max(200),
-  slug: z
-    .string()
-    .trim()
-    .max(80)
-    .regex(/^[a-z0-9-]*$/, "Slug hanya huruf kecil, angka, dan tanda hubung")
-    .optional(),
-  kota: z.string().trim().max(100),
-  jenis: z.enum(PROJECT_TYPES),
-  luas: z.string().trim().max(20),
-  durasi: z.string().trim().max(40),
-  tahun: z.string().trim().max(10),
-  ringkasan: z.string().trim().max(500),
-  deskripsi: z.string().trim().max(5000),
-  images: z.array(imageSchema).max(30),
-  published: z.boolean(),
-  urutan: z.number().int().min(0).max(9999),
-});
+export const projectInputSchema = z
+  .object({
+    id: z.string().max(64).optional(),
+    title: z.string().trim().min(3, "Judul minimal 3 karakter").max(200),
+    slug: z
+      .string()
+      .trim()
+      .max(80)
+      .regex(/^[a-z0-9-]*$/, "Slug hanya huruf kecil, angka, dan tanda hubung")
+      .optional(),
+    kota: z.string().trim().max(100),
+    jenis: z.enum(PROJECT_TYPES),
+    luas: z.string().trim().max(20),
+    durasi: z.string().trim().max(40),
+    tahun: z.string().trim().max(10),
+    ringkasan: z.string().trim().max(500),
+    deskripsi: z.string().trim().max(5000),
+    images: z.array(imageSchema).max(30),
+    published: z.boolean(),
+    urutan: z.number().int().min(0).max(9999),
+  })
+  .superRefine((data, ctx) => {
+    // Video hanya boleh di galeri — sebelum/sesudah selalu gambar (§16.2).
+    data.images.forEach((img, i) => {
+      if (img.kind === "video" && img.role !== "galeri") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["images", i, "role"],
+          message: "Video hanya boleh di galeri",
+        });
+      }
+    });
+  });
 export type ProjectInput = z.input<typeof projectInputSchema>;
 
 export const testimonialInputSchema = z.object({

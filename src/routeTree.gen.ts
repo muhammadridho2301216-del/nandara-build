@@ -15,6 +15,7 @@ import { Route as EstimasiBiayaRouteImport } from './routes/estimasi-biaya'
 import { Route as KebijakanPrivasiRouteImport } from './routes/kebijakan-privasi'
 import { Route as KontakRouteImport } from './routes/kontak'
 import { Route as LayananRouteImport } from './routes/layanan'
+import { Route as LinksRouteImport } from './routes/links'
 import { Route as PantauRouteImport } from './routes/pantau'
 import { Route as ProsesRouteImport } from './routes/proses'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -59,6 +60,11 @@ const KontakRoute = KontakRouteImport.update({
 const LayananRoute = LayananRouteImport.update({
   id: '/layanan',
   path: '/layanan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LinksRoute = LinksRouteImport.update({
+  id: '/links',
+  path: '/links',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PantauRoute = PantauRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
   '/layanan': typeof LayananRoute
+  '/links': typeof LinksRoute
   '/pantau': typeof PantauRoute
   '/proses': typeof ProsesRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
   '/layanan': typeof LayananRoute
+  '/links': typeof LinksRoute
   '/pantau': typeof PantauRoute
   '/proses': typeof ProsesRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
   '/layanan': typeof LayananRoute
+  '/links': typeof LinksRoute
   '/pantau': typeof PantauRoute
   '/proses': typeof ProsesRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/kebijakan-privasi'
     | '/kontak'
     | '/layanan'
+    | '/links'
     | '/pantau'
     | '/proses'
     | '/robots.txt'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/kebijakan-privasi'
     | '/kontak'
     | '/layanan'
+    | '/links'
     | '/pantau'
     | '/proses'
     | '/robots.txt'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/kebijakan-privasi'
     | '/kontak'
     | '/layanan'
+    | '/links'
     | '/pantau'
     | '/proses'
     | '/robots.txt'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   KebijakanPrivasiRoute: typeof KebijakanPrivasiRoute
   KontakRoute: typeof KontakRoute
   LayananRoute: typeof LayananRoute
+  LinksRoute: typeof LinksRoute
   PantauRoute: typeof PantauRoute
   ProsesRoute: typeof ProsesRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       path: '/layanan'
       fullPath: '/layanan'
       preLoaderRoute: typeof LayananRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/links': {
+      id: '/links'
+      path: '/links'
+      fullPath: '/links'
+      preLoaderRoute: typeof LinksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pantau': {
@@ -462,6 +482,7 @@ const rootRouteChildren: RootRouteChildren = {
   KebijakanPrivasiRoute: KebijakanPrivasiRoute,
   KontakRoute: KontakRoute,
   LayananRoute: LayananRoute,
+  LinksRoute: LinksRoute,
   PantauRoute: PantauRoute,
   ProsesRoute: ProsesRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
