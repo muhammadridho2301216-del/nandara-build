@@ -17,16 +17,34 @@ export function ProjectCard({
       params={{ slug: project.slug }}
       className="group block focus-visible:outline-offset-4"
     >
-      <div className="overflow-hidden rounded-bl-[2.5rem] rounded-tr-[2.5rem] bg-pasir">
+      <div className="relative overflow-hidden rounded-bl-[2.5rem] rounded-tr-[2.5rem] bg-pasir">
         {cover ? (
-          <img
-            src={mediaUrl(cover.id, 800)}
-            srcSet={`${mediaUrl(cover.id, 800)} 800w, ${mediaUrl(cover.id, 1200)} 1200w`}
-            sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 90vw"
-            alt={cover.alt || project.title}
-            loading={priority ? "eager" : "lazy"}
-            className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
+          cover.kind === "video" ? (
+            <>
+              <video
+                src={mediaUrl(cover.id)}
+                muted
+                loop
+                autoPlay
+                playsInline
+                preload="metadata"
+                aria-label={cover.alt || project.title}
+                className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <span className="label-mono absolute left-3 top-3 rounded-full bg-arang/85 px-2.5 py-1 text-kapur">
+                Video
+              </span>
+            </>
+          ) : (
+            <img
+              src={mediaUrl(cover.id, 800)}
+              srcSet={`${mediaUrl(cover.id, 800)} 800w, ${mediaUrl(cover.id, 1200)} 1200w`}
+              sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 90vw"
+              alt={cover.alt || project.title}
+              loading={priority ? "eager" : "lazy"}
+              className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          )
         ) : (
           <div className="aspect-[4/3]" />
         )}

@@ -4,6 +4,7 @@ import { ArrowUpRight, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CONTACT, NAV, SITE, waLink } from "@/content/site";
 
+import { TikTokIcon } from "./social-icons";
 import { WhatsAppIcon } from "./whatsapp-float";
 
 /** Footer editorial gelap ala Steevlp: ajakan kolaborasi di atas + wordmark besar di tepi bawah. */
@@ -83,6 +84,17 @@ export function Footer() {
                 >
                   <Instagram className="h-4 w-4" />
                   {CONTACT.instagram.handle}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={CONTACT.tiktok.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 text-kapur/80 transition-colors hover:text-emas"
+                >
+                  <TikTokIcon className="h-4 w-4" />
+                  {CONTACT.tiktok.handle}
                 </a>
               </li>
             </ul>

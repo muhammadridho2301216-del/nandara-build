@@ -14,7 +14,7 @@ import {
 import { adminDeleteMedia, adminDeleteProject, adminSaveProject } from "@/lib/content.functions";
 
 import { Btn, Field, PublishedBadge, inputCls } from "./ui";
-import { uploadImage } from "./upload";
+import { uploadImage, uploadProjectVideo } from "./upload";
 
 const EMPTY: ProjectInput = {
   title: "",
@@ -34,7 +34,11 @@ const EMPTY: ProjectInput = {
 const ROLES: { role: ImageRole; label: string; hint: string }[] = [
   { role: "sebelum", label: "Foto sebelum", hint: "Kondisi awal" },
   { role: "sesudah", label: "Foto sesudah", hint: "Hasil akhir. Foto pertama jadi sampul." },
-  { role: "galeri", label: "Galeri & proses", hint: "Foto proses, detail, sudut lain" },
+  {
+    role: "galeri",
+    label: "Galeri & proses",
+    hint: "Foto proses, detail, sudut lain. Video MP4/WebM juga bisa di sini.",
+  },
 ];
 
 export function ProjectsAdmin({
@@ -86,11 +90,23 @@ export function ProjectsAdmin({
               <li key={p.id} className="overflow-hidden rounded-xl bg-white">
                 <div className="aspect-[4/3] bg-pasir">
                   {cover ? (
-                    <img
-                      src={mediaUrl(cover.id, 800)}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
+                    cover.kind === "video" ? (
+                      <video
+                        src={mediaUrl(cover.id)}
+                        muted
+                        loop
+                        autoPlay
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={mediaUrl(cover.id, 800)}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    )
                   ) : (
                     <div className="grid h-full place-items-center text-sm text-abu">
                       Belum ada foto
@@ -307,6 +323,7 @@ function ProjectEditor({
               setForm((f) => ({ ...f, images: f.images.filter((i) => i.id !== id) }));
             }}
             role={r.role}
+            allowVideo={r.role === "galeri"}
           />
         ))}
       </div>
@@ -344,6 +361,7 @@ function ImageGroup({
   label,
   hint,
   role,
+  allowVideo = false,
   images,
   onAdd,
   onAlt,
@@ -352,6 +370,8 @@ function ImageGroup({
   label: string;
   hint: string;
   role: ImageRole;
+  /** Video (MP4/WebM) hanya diizinkan di grup galeri; role-nya selalu "galeri" (§16.2). */
+  allowVideo?: boolean;
   images: ProjectImage[];
   onAdd: (img: ProjectImage) => void;
   onAlt: (id: string, alt: string) => void;
@@ -367,8 +387,14 @@ function ImageGroup({
     setBusy((b) => b + list.length);
     for (const file of list) {
       try {
-        const id = await uploadImage(file);
-        onAdd({ id, role, alt: "" });
+        if (file.type.startsWith("video/")) {
+          if (!allowVideo) throw new Error("Video hanya bisa ditambahkan di Galeri & proses");
+          const id = await uploadProjectVideo(file);
+          onAdd({ id, role: "galeri", alt: "", kind: "video" });
+        } else {
+          const id = await uploadImage(file);
+          onAdd({ id, role, alt: "" });
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : "Upload gagal");
       } finally {
@@ -385,21 +411,36 @@ function ImageGroup({
         {images.map((img) => (
           <div key={img.id} className="overflow-hidden rounded-lg border border-batu">
             <div className="relative aspect-[4/3] bg-pasir">
-              <img src={mediaUrl(img.id, 400)} alt="" className="h-full w-full object-cover" />
+              {img.kind === "video" ? (
+                <>
+                  <video
+                    src={mediaUrl(img.id)}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="label-mono absolute left-1.5 top-1.5 rounded-full bg-arang/85 px-2 py-0.5 text-kapur">
+                    Video
+                  </span>
+                </>
+              ) : (
+                <img src={mediaUrl(img.id, 400)} alt="" className="h-full w-full object-cover" />
+              )}
               <button
                 type="button"
                 onClick={() => onRemove(img.id)}
-                aria-label="Hapus foto"
+                aria-label={img.kind === "video" ? "Hapus video" : "Hapus foto"}
                 className="absolute right-1.5 top-1.5 grid h-8 w-8 place-items-center rounded-full bg-arang/80 text-kapur hover:bg-arang"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <input
-              aria-label="Keterangan foto"
+              aria-label={img.kind === "video" ? "Keterangan video" : "Keterangan foto"}
               value={img.alt}
               onChange={(e) => onAlt(img.id, e.target.value)}
-              placeholder="Keterangan foto"
+              placeholder={img.kind === "video" ? "Keterangan video" : "Keterangan foto"}
               maxLength={200}
               className="w-full border-t border-batu px-2 py-1.5 text-xs"
             />
@@ -412,11 +453,15 @@ function ImageGroup({
             ) : (
               <ImagePlus className="h-5 w-5" />
             )}
-            {busy > 0 ? `Mengunggah ${busy}…` : "Tambah foto"}
+            {busy > 0 ? `Mengunggah ${busy}…` : allowVideo ? "Tambah foto/video" : "Tambah foto"}
           </span>
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={
+              allowVideo
+                ? "image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                : "image/jpeg,image/png,image/webp"
+            }
             multiple
             className="sr-only"
             onChange={(e) => {

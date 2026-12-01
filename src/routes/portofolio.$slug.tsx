@@ -25,7 +25,9 @@ export const Route = createFileRoute("/portofolio/$slug")({
         { name: "description", content: desc },
         { property: "og:title", content: loaderData.title },
         { property: "og:description", content: desc },
-        ...(cover ? [{ property: "og:image", content: absUrl(mediaUrl(cover.id, 1200)) }] : []),
+        ...(cover && cover.kind !== "video"
+          ? [{ property: "og:image", content: absUrl(mediaUrl(cover.id, 1200)) }]
+          : []),
       ],
     };
   },
@@ -101,11 +103,22 @@ function ProjectPage() {
             />
           </div>
         ) : cover ? (
-          <img
-            src={mediaUrl(cover.id, 1600)}
-            alt={cover.alt || p.title}
-            className="mx-auto w-full max-w-5xl rounded-xl object-cover"
-          />
+          cover.kind === "video" ? (
+            <video
+              src={mediaUrl(cover.id)}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label={cover.alt || p.title}
+              className="mx-auto w-full max-w-5xl rounded-xl bg-arang"
+            />
+          ) : (
+            <img
+              src={mediaUrl(cover.id, 1600)}
+              alt={cover.alt || p.title}
+              className="mx-auto w-full max-w-5xl rounded-xl object-cover"
+            />
+          )
         ) : null}
 
         {p.deskripsi && (
@@ -120,12 +133,23 @@ function ProjectPage() {
           <div className="mx-auto mt-14 grid max-w-5xl gap-4 sm:grid-cols-2">
             {gallery.map((img) => (
               <figure key={img.id}>
-                <img
-                  src={mediaUrl(img.id, 1200)}
-                  alt={img.alt || p.title}
-                  loading="lazy"
-                  className="aspect-[4/3] w-full rounded-lg object-cover"
-                />
+                {img.kind === "video" ? (
+                  <video
+                    src={mediaUrl(img.id)}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    aria-label={img.alt || p.title}
+                    className="aspect-[4/3] w-full rounded-lg bg-arang object-cover"
+                  />
+                ) : (
+                  <img
+                    src={mediaUrl(img.id, 1200)}
+                    alt={img.alt || p.title}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full rounded-lg object-cover"
+                  />
+                )}
                 {img.alt && <figcaption className="mt-2 text-sm text-abu">{img.alt}</figcaption>}
               </figure>
             ))}

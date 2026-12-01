@@ -30,7 +30,7 @@ export async function compressImage(file: File): Promise<Blob> {
   return (await compressTo(file, MAX_SIDE)).blob;
 }
 
-async function send(blob: Blob, name: string, scope: "public" | "private") {
+async function send(blob: Blob, name: string, scope: "public" | "private" | "proyek") {
   const fd = new FormData();
   fd.append("file", blob, name);
   fd.append("scope", scope);
@@ -62,6 +62,15 @@ export async function uploadDocument(file: File): Promise<{ id: string; mime: st
 
 const MAX_VIDEO = 50 * 1024 * 1024;
 const VIDEO_TYPES = new Set(["video/mp4", "video/quicktime", "video/webm"]);
+
+/** Video portofolio publik (§16.2): hanya MP4/WebM, dikirim apa adanya (maks 50 MB). */
+const PROJECT_VIDEO_TYPES = new Set(["video/mp4", "video/webm"]);
+
+export async function uploadProjectVideo(file: File): Promise<string> {
+  if (!PROJECT_VIDEO_TYPES.has(file.type)) throw new Error("Format video harus MP4 atau WebM");
+  if (file.size > MAX_VIDEO) throw new Error("Video lebih dari 50 MB");
+  return (await send(file, file.name, "proyek")).id;
+}
 
 /**
  * Media galeri proyek (FR-W2): foto dikompres, video dikirim apa adanya (maks 50 MB).
