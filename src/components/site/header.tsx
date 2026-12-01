@@ -18,14 +18,14 @@ export function Wordmark({
   tone?: "light" | "dark";
   stacked?: boolean;
 }) {
-  const px = size === "lg" ? 48 : 40;
+  const px = size === "lg" ? 44 : 36;
   return (
-    <span className={cn("flex min-w-0 items-center gap-3", stacked && "flex-col gap-1")}>
+    <span className={cn("flex min-w-0 items-center gap-2.5", stacked && "flex-col gap-1")}>
       <LogoMark size={px} className="shrink-0" />
       <span className={cn("min-w-0 leading-none", stacked && "text-center")}>
         <span
           className={cn(
-            "-mr-[0.24em] block text-sm font-bold uppercase tracking-[0.24em]",
+            "-mr-[0.2em] block text-sm font-semibold uppercase tracking-[0.2em]",
             tone === "dark" ? "text-kapur" : "text-arang",
           )}
         >
@@ -33,7 +33,7 @@ export function Wordmark({
         </span>
         <span
           className={cn(
-            "-mr-[0.5em] mt-1 block text-[0.625rem] font-semibold uppercase tracking-[0.5em]",
+            "-mr-[0.42em] mt-1 block text-xs font-medium uppercase tracking-[0.36em]",
             tone === "dark" ? "text-emas" : "text-emas-ink",
           )}
         >
@@ -45,15 +45,13 @@ export function Wordmark({
 }
 
 const navLink =
-  "whitespace-nowrap text-[0.75rem] font-medium uppercase tracking-[0.1em] text-beton transition-colors hover:text-emas-ink xl:tracking-[0.14em]";
-const navActive = { className: "!text-emas-ink" };
+  "title-4 whitespace-nowrap rounded-full px-3 py-2 text-beton transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-arang";
+const navActive = { className: "!bg-white !text-arang" };
 
-/** Header: logo di tengah, menu terbagi kiri–kanan (HDR); tombol aksi tegas (GoldButton). */
+/** Header floating ringkas (landing-page-design B7): melayang di atas, mobile full-height. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const main = NAV.filter((n) => !("footerOnly" in n));
-  const left = main.slice(0, 3);
-  const right = main.slice(3);
 
   useEffect(() => {
     if (!open) return;
@@ -67,74 +65,69 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-garis bg-kapur">
-      {/* Desktop */}
-      <div className="mx-auto hidden h-20 w-full max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center px-6 lg:grid xl:px-8">
-        <nav aria-label="Navigasi utama (kiri)" className="flex items-center gap-5 xl:gap-8">
-          {left.map((item) => (
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5">
+      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 rounded-full border border-batu/60 bg-kapur/95 px-4 sm:px-5">
+        <Link to="/" aria-label={`${SITE.name}, beranda`} onClick={() => setOpen(false)}>
+          <Wordmark />
+        </Link>
+
+        <nav
+          aria-label="Navigasi utama"
+          className="hidden items-center gap-1 rounded-full bg-pasir p-1 lg:flex"
+        >
+          {main.map((item) => (
             <Link key={item.to} to={item.to} className={navLink} activeProps={navActive}>
               {item.label}
             </Link>
           ))}
         </nav>
-        <Link to="/" aria-label={`${SITE.name}, beranda`} className="px-4 xl:px-10">
-          <Wordmark stacked />
-        </Link>
-        <div className="flex items-center justify-end gap-5 xl:gap-8">
-          <nav aria-label="Navigasi utama (kanan)" className="flex items-center gap-5 xl:gap-8">
-            {right.map((item) => (
-              <Link key={item.to} to={item.to} className={navLink} activeProps={navActive}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <GoldButton href={waLink()} className="min-h-11 px-4 text-xs xl:px-5">
-            Konsultasi Gratis
-          </GoldButton>
-        </div>
-      </div>
 
-      {/* HP & tablet */}
-      <div className="flex h-16 items-center justify-between px-4 sm:px-8 lg:hidden">
-        <Link to="/" aria-label={`${SITE.name}, beranda`} onClick={() => setOpen(false)}>
-          <Wordmark />
-        </Link>
-        <button
-          type="button"
-          aria-label={open ? "Tutup menu" : "Buka menu"}
-          aria-expanded={open}
-          aria-controls="menu-mobile"
-          onClick={() => setOpen((v) => !v)}
-          className="grid h-12 w-12 place-items-center rounded-sharp border border-garis text-arang"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <GoldButton href={waLink()} className="button-sm hidden min-h-11 px-5 lg:inline-flex">
+            Konsultasi gratis
+          </GoldButton>
+
+          <button
+            type="button"
+            aria-label={open ? "Tutup menu" : "Buka menu"}
+            aria-expanded={open}
+            aria-controls="menu-mobile"
+            onClick={() => setOpen((v) => !v)}
+            className="grid h-11 w-11 place-items-center rounded-full border border-batu bg-white text-arang transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 lg:hidden"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {open && (
         <nav
           id="menu-mobile"
           aria-label="Navigasi utama"
-          className="absolute inset-x-0 top-full z-50 h-[calc(100dvh-4rem)] overflow-y-auto border-t border-garis bg-kapur px-5 pb-8 pt-2 lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[76px] z-50 flex flex-col justify-between overflow-y-auto bg-kapur px-6 pb-10 pt-6 lg:hidden"
         >
-          <ul>
+          <ul className="divide-y divide-batu/60">
             {NAV.map((item) => (
               <li key={item.to}>
                 <Link
                   to={item.to}
                   onClick={() => setOpen(false)}
-                  className="block border-b border-garis py-5 text-2xl font-normal tracking-[-0.01em] text-arang"
+                  className="heading-4 block py-4 text-arang transition-colors hover:text-emas-ink"
                 >
                   {item.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <GoldButton href={waLink()} className="mt-8 w-full">
-            <WhatsAppIcon className="h-5 w-5" />
-            Konsultasi Gratis via WhatsApp
-          </GoldButton>
-          <p className="mt-4 text-center font-mono text-sm text-abu">{CONTACT.whatsappDisplay}</p>
+          <div className="mt-8">
+            <GoldButton href={waLink()} className="w-full">
+              <WhatsAppIcon className="h-5 w-5" />
+              Konsultasi gratis via WhatsApp
+            </GoldButton>
+            <p className="caption-2 mt-4 text-center font-mono text-abu">
+              {CONTACT.whatsappDisplay}
+            </p>
+          </div>
         </nav>
       )}
     </header>

@@ -403,3 +403,24 @@ Pembaruan fondasi token dan komponen presentasi dasar agar tampilan seluruh situ
 
 - **Mono bukan untuk kalimat**: JetBrains Mono HANYA untuk label kecil uppercase, angka statistik raksasa, dan meta teknis singkat. DILARANG memakai mono untuk kalimat pernyataan, paragraf, atau judul tampil — semua kalimat memakai Plus Jakarta Sans. (Koreksi pemilik atas hero lama yang menulis kalimat pernyataan dengan `font-mono`.)
 - **Kunci zoom cubit**: situs tidak boleh bisa di-pinch-zoom. Viewport `maximum-scale=1, user-scalable=no` (`src/routes/__root.tsx`) + `touch-action: pan-x pan-y` pada `html` (`src/styles.css`). Jangan dihapus saat mengubah meta/CSS dasar.
+
+---
+
+## 15. Gaya v3: "Minimalis Aesthetic" (keputusan pemilik, 1 Des 2026)
+
+Menggantikan aturan kaku di §14 (sudut `2px`, judul serba `UPPERCASE`, bingkai garis vertikal `border-x`, dan `DraftingRule` berulang). Tujuan utamanya adalah **kenyamanan visual di HP maupun desktop** — tenang, lega, foto proyek asli sebagai pusat perhatian, jauh dari kesan template AI kaku.
+
+### 15.1 Prinsip Visual v3
+
+- **Kanvas terang yang lega**: latar utama `kapur` (`#F6F2EA`) tanpa bingkai garis tepi kaku. Whitespace memisahkan antar bagian secara alami.
+- **Tipografi tenang (Title Case)**: judul memakai Plus Jakarta Sans bobot 500–600, Title Case (bukan serba kapital), tracking rapat (`-0.025em`), dengan 1–2 kata aksen `emas` (di atas foto/gelap) atau `emas-ink` (di atas terang). Aturan §14.5 tetap berlaku keras: JetBrains Mono hanya untuk label mikro opsional dan angka teknis, **tidak pernah** untuk kalimat atau paragraf.
+- **Sudut lembut konsisten**: kartu & foto `16px` (`rounded-2xl`), hero & banner utama `20–24px` (`rounded-[24px]`), tombol kapsul (`rounded-full`) yang nyaman disentuh jempol di HP.
+- **Nol over-icon**: tidak ada deretan ikon dekoratif pada hero, kartu layanan, maupun daftar keunggulan. Ikon hanya dipakai untuk fungsi nyata (menu HP, WhatsApp, panah tombol CTA, tanda `+` FAQ).
+- **Alur scroll HP ringkas**: setiap section fokus pada satu pesan dengan ruang napas lega, strip angka di latar terang tanpa kotak berat, dan foto proyek dominan.
+
+### 15.2 Yang Tidak Berubah
+
+- Palet resmi PRD Bagian 12 (`arang #1C1A17`, `kapur #F6F2EA`, `pasir #EFE7D8`, `garis #E4D3A8`, `emas #C9A35A`, `emas-ink #7A5B26`, `bata #A4472E`).
+- Font self-hosted Plus Jakarta Sans + JetBrains Mono.
+- Kunci zoom cubit (`maximum-scale=1, user-scalable=no` di `__root.tsx` + `touch-action: pan-x pan-y` di `styles.css`).
+- Dilarang: gradasi pastel, blob/organik, emoji sebagai ikon, teks outline, starburst, glassmorphism, serif miring di judul, eyebrow `"01 — LABEL"`, dan deretan kartu ikon berulang.

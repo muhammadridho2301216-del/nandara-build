@@ -3,12 +3,11 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Primitif desain Nandara Build — v2.1 "Block × HDR · Kontraktor Gagah" (design.md §13 & §14).
- * Kerangka: garis bingkai tipis, sudut tegas, skala tipografi display tebal rapat, angka mono raksasa.
- * Tanpa gradasi pastel, blob/organik, emoji sebagai ikon, teks outline, starburst, atau glassmorphism.
+ * Primitif desain Nandara Build — v3 "Minimalis Aesthetic" (design.md §15).
+ * Kanvas terang lega, sudut lembut, tipografi Title Case tenang, tanpa over-icon & tanpa garis kaku.
  */
 
-/** Section dengan garis pemisah atas yang menyambung ke garis bingkai halaman. */
+/** Section dengan ruang napas lega tanpa border-top berat. */
 export function Section({
   id,
   className,
@@ -21,13 +20,13 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 border-t border-garis", className)}>
-      <div className={cn("px-5 py-16 sm:px-8 md:py-24", inner)}>{children}</div>
+    <section id={id} className={cn("scroll-mt-20", className)}>
+      <div className={cn("px-5 py-14 sm:px-8 md:py-20", inner)}>{children}</div>
     </section>
   );
 }
 
-/** Label kecil berhuruf mono (gaya subjudul Block; hindari pola "01 — LABEL"). */
+/** Label mikro tenang (1–3 kata singkat, bukan kalimat). */
 export function Eyebrow({
   children,
   tone = "light",
@@ -39,18 +38,24 @@ export function Eyebrow({
   className?: string;
 }) {
   return (
-    <span className={cn("label-mono", tone === "dark" ? "text-emas" : "text-emas-ink", className)}>
+    <span
+      className={cn(
+        "inline-block text-xs font-medium tracking-[0.06em]",
+        tone === "dark" ? "text-emas" : "text-emas-ink",
+        className,
+      )}
+    >
       {children}
     </span>
   );
 }
 
-/** Dulu aksen serif-italic. Kini sengaja polos — mewarisi gaya judul (design.md §13). */
+/** Dipertahankan agar impor halaman lama tetap aman. */
 export function Italic({ children }: { children: ReactNode; tone?: "light" | "dark" }) {
   return <>{children}</>;
 }
 
-/** Headline display uppercase tebal rapat untuk hero & section utama. */
+/** Headline Title Case tenang dengan hierarki jelas di HP & desktop. */
 export function DisplayHeading({
   as: Tag = "h2",
   size = "section",
@@ -68,7 +73,7 @@ export function DisplayHeading({
     size === "hero"
       ? "type-display-hero"
       : size === "sub"
-        ? "type-heading uppercase"
+        ? "type-heading"
         : "type-display-section";
 
   return (
@@ -90,9 +95,9 @@ function linkTarget(href: string) {
 }
 
 const buttonBase =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-sharp px-6 text-[0.8125rem] font-bold uppercase tracking-[0.08em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[0.9375rem] font-medium transition duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]";
 
-/** Tombol primer tegas: emas di atas arang/terang (kontras 7,3:1). */
+/** Tombol primer kapsul emas (kontras 7,3:1 dengan teks arang). */
 export function GoldButton({ href, children, className }: ButtonProps) {
   return (
     <a
@@ -100,7 +105,7 @@ export function GoldButton({ href, children, className }: ButtonProps) {
       {...linkTarget(href)}
       className={cn(
         buttonBase,
-        "border border-emas bg-emas text-arang hover:border-emas-muda hover:bg-emas-muda focus-visible:outline-emas-ink",
+        "bg-emas text-arang hover:bg-emas-muda focus-visible:outline-emas-ink",
         className,
       )}
     >
@@ -109,7 +114,7 @@ export function GoldButton({ href, children, className }: ButtonProps) {
   );
 }
 
-/** Tombol sekunder outline tegas (adaptif untuk latar terang maupun arang). */
+/** Tombol sekunder kapsul tenang (adaptif untuk latar terang maupun gelap). */
 export function OutlineButton({ href, children, className, tone = "light" }: ButtonProps) {
   return (
     <a
@@ -118,8 +123,8 @@ export function OutlineButton({ href, children, className, tone = "light" }: But
       className={cn(
         buttonBase,
         tone === "dark"
-          ? "border-[1.5px] border-emas/80 bg-transparent text-kapur hover:border-emas hover:bg-emas/15 focus-visible:outline-emas"
-          : "border-[1.5px] border-arang bg-transparent text-arang hover:bg-arang hover:text-kapur focus-visible:outline-emas-ink",
+          ? "border border-kapur/35 bg-transparent text-kapur hover:border-kapur hover:bg-kapur/10 focus-visible:outline-emas"
+          : "border border-arang/25 bg-transparent text-arang hover:border-arang hover:bg-arang hover:text-kapur focus-visible:outline-emas-ink",
         className,
       )}
     >
@@ -128,7 +133,7 @@ export function OutlineButton({ href, children, className, tone = "light" }: But
   );
 }
 
-/** Tombol outline kapur tegas untuk latar gelap/foto penuh. */
+/** Tombol sekunder di atas foto penuh/gelap. */
 export function GhostButton({ href, children, className }: ButtonProps) {
   return (
     <a
@@ -136,7 +141,7 @@ export function GhostButton({ href, children, className }: ButtonProps) {
       {...linkTarget(href)}
       className={cn(
         buttonBase,
-        "border-[1.5px] border-kapur/75 bg-transparent text-kapur hover:border-kapur hover:bg-kapur hover:text-arang focus-visible:outline-emas",
+        "border border-kapur/45 bg-arang/40 text-kapur hover:border-kapur hover:bg-kapur hover:text-arang focus-visible:outline-emas",
         className,
       )}
     >
@@ -145,14 +150,14 @@ export function GhostButton({ href, children, className }: ButtonProps) {
   );
 }
 
-/** Tautan teks bergaris bawah warna aksen (kontras ≥ 5,0:1 di latar terang). */
+/** Tautan teks bersih bergaris bawah halus. */
 export function TextLink({ href, children, className, tone = "light" }: ButtonProps) {
   return (
     <a
       href={href}
       {...linkTarget(href)}
       className={cn(
-        "inline-flex w-fit text-[0.9375rem] font-semibold underline decoration-1 underline-offset-4 transition-colors duration-150",
+        "inline-flex w-fit items-center gap-1.5 text-[0.9375rem] font-medium underline decoration-1 underline-offset-4 transition-colors duration-150",
         tone === "dark" ? "text-emas hover:text-emas-muda" : "text-emas-ink hover:text-arang",
         className,
       )}
@@ -162,7 +167,7 @@ export function TextLink({ href, children, className, tone = "light" }: ButtonPr
   );
 }
 
-/** Kartu bersudut tegas / minim radius tanpa bayangan lembut berlebihan atau glassmorphism. */
+/** Kartu lembut minimalis tanpa border kaku. */
 export function ArchitecturalCard({
   as: Tag = "div",
   tone = "light",
@@ -184,10 +189,10 @@ export function ArchitecturalCard({
 }) {
   const toneClass =
     tone === "dark"
-      ? "border-kapur/20 bg-arang text-kapur"
+      ? "bg-arang text-kapur"
       : tone === "sand"
-        ? "border-garis bg-pasir text-arang"
-        : "border-garis bg-kapur text-arang";
+        ? "bg-pasir/80 text-arang"
+        : "border border-batu/60 bg-white text-arang";
 
   const accentTopMap = {
     emas: "border-t-2 border-t-emas",
@@ -217,31 +222,17 @@ export function ArchitecturalCard({
           : "p-5 sm:p-6";
 
   const hoverClass = interactive
-    ? tone === "dark"
-      ? "transition-colors duration-150 hover:border-emas"
-      : "transition-colors duration-150 hover:border-arang"
+    ? "transition-shadow duration-200 hover:shadow-[var(--shadow-card)]"
     : "";
 
   return (
-    <Tag
-      className={cn(
-        "rounded-sharp border",
-        toneClass,
-        accentClass,
-        paddingClass,
-        hoverClass,
-        className,
-      )}
-    >
+    <Tag className={cn("rounded-2xl", toneClass, accentClass, paddingClass, hoverClass, className)}>
       {children}
     </Tag>
   );
 }
 
-/**
- * Garis pemisah horizontal ala gambar kerja arsitek dengan tanda ujung (tick) vertikal.
- * Ringan, tegas, tanpa latar grid blueprint dan tanpa nomor "01 — LABEL".
- */
+/** Garis pemisah sangat halus (dipertahankan bila dibutuhkan secara hemat). */
 export function DraftingRule({
   label,
   meta,
@@ -253,9 +244,8 @@ export function DraftingRule({
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const lineColor = tone === "dark" ? "bg-kapur/25" : "bg-garis";
-  const tickColor = tone === "dark" ? "bg-emas/70" : "bg-arang/45";
-  const textColor = tone === "dark" ? "text-kapur/70" : "text-abu";
+  const lineColor = tone === "dark" ? "bg-kapur/15" : "bg-batu/70";
+  const textColor = tone === "dark" ? "text-kapur/65" : "text-abu";
 
   return (
     <div
@@ -264,13 +254,9 @@ export function DraftingRule({
       aria-hidden={label ? undefined : true}
       className={cn("flex w-full items-center gap-3", className)}
     >
-      <span className={cn("h-2.5 w-px shrink-0", tickColor)} />
-      {label ? <span className={cn("label-mono min-w-0 truncate", textColor)}>{label}</span> : null}
-      <span className={cn("h-px min-w-4 flex-1", lineColor)} />
-      {meta ? (
-        <span className={cn("label-mono tabular min-w-0 truncate", textColor)}>{meta}</span>
-      ) : null}
-      <span className={cn("h-2.5 w-px shrink-0", tickColor)} />
+      {label ? <span className={cn("text-xs font-medium", textColor)}>{label}</span> : null}
+      <span className={cn("h-px flex-1", lineColor)} />
+      {meta ? <span className={cn("text-xs", textColor)}>{meta}</span> : null}
     </div>
   );
 }
@@ -278,21 +264,20 @@ export function DraftingRule({
 export type StatItem = {
   /** Angka/nilai utama — wajib data nyata atau fakta kebijakan resmi. */
   value: string;
-  /** Satuan opsional di samping angka, mis. "m²", "hari", "%". */
+  /** Satuan opsional di samping angka. */
   unit?: string;
   /** Label singkat di bawah angka. */
   label: string;
-  /** Keterangan tambahan opsional (mis. sumber atau catatan pembaruan). */
+  /** Keterangan tambahan opsional. */
   note?: string;
 };
 
 /**
- * Strip statistik angka raksasa (JetBrains Mono, tabular-nums) bersekat garis tegas.
- * Di latar terang memakai teks arang/emas-ink (tidak pernah emas murni) demi kontras WCAG AA.
+ * Strip statistik bersih & lega di latar terang atau gelap (tanpa kotak berat).
  */
 export function StatStrip({
   items,
-  tone = "dark",
+  tone = "light",
   columns,
   className,
 }: {
@@ -304,59 +289,56 @@ export function StatStrip({
   const colCount = columns ?? (items.length <= 2 ? 2 : items.length === 3 ? 3 : 4);
   const gridClass =
     colCount === 2
-      ? "sm:grid-cols-2"
+      ? "grid-cols-2"
       : colCount === 3
-        ? "sm:grid-cols-3"
-        : "sm:grid-cols-2 lg:grid-cols-4";
+        ? "grid-cols-1 sm:grid-cols-3"
+        : "grid-cols-2 lg:grid-cols-4";
 
   const surfaceClass =
     tone === "dark"
-      ? "border-kapur/20 bg-arang text-kapur divide-kapur/15"
+      ? "bg-arang text-kapur"
       : tone === "sand"
-        ? "border-garis bg-pasir text-arang divide-garis"
-        : "border-garis bg-kapur text-arang divide-garis";
+        ? "bg-pasir/70 text-arang"
+        : "bg-kapur text-arang";
+
+  const dividerClass = tone === "dark" ? "lg:divide-kapur/15" : "lg:divide-batu/70";
 
   const valueClass = tone === "dark" ? "text-emas" : "text-arang";
   const unitClass = tone === "dark" ? "text-kapur/75" : "text-emas-ink";
-  const labelClass = tone === "dark" ? "text-kapur" : "text-arang";
-  const noteClass = tone === "dark" ? "text-kapur/65" : "text-abu";
+  const labelClass = tone === "dark" ? "text-kapur/85" : "text-beton";
+  const noteClass = tone === "dark" ? "text-kapur/60" : "text-abu";
 
   return (
     <dl
-      className={cn(
-        "grid grid-cols-1 divide-y border-y sm:divide-x sm:divide-y-0",
-        gridClass,
-        surfaceClass,
-        className,
-      )}
+      className={cn("grid gap-y-8 lg:divide-x", gridClass, surfaceClass, dividerClass, className)}
     >
       {items.map((item) => (
-        <div
-          key={`${item.value}-${item.label}`}
-          className="flex flex-col justify-between px-5 py-7 sm:px-6 sm:py-8"
-        >
-          <dd className="flex items-baseline gap-1.5">
+        <div key={`${item.value}-${item.label}`} className="flex flex-col px-3 text-center sm:px-6">
+          <dd className="flex items-baseline justify-center gap-1.5">
             <span className={cn("type-stat-giant", valueClass)}>{item.value}</span>
             {item.unit ? (
-              <span className={cn("label-mono tabular", unitClass)}>{item.unit}</span>
+              <span className={cn("text-sm font-medium", unitClass)}>{item.unit}</span>
             ) : null}
           </dd>
-          <dt className={cn("mt-4 label-mono", labelClass)}>{item.label}</dt>
-          {item.note ? <p className={cn("mt-1.5 type-caption", noteClass)}>{item.note}</p> : null}
+          <dt className={cn("mt-2 text-sm font-medium", labelClass)}>{item.label}</dt>
+          {item.note ? (
+            <p className={cn("mx-auto mt-1 max-w-[22ch] text-xs leading-relaxed", noteClass)}>
+              {item.note}
+            </p>
+          ) : null}
         </div>
       ))}
     </dl>
   );
 }
 
-/** Judul section rata kiri/tengah dengan hierarki tegas (opsional mode display uppercase). */
+/** Judul section rata kiri/tengah dengan hierarki tenang. */
 export function SectionHeading({
   label,
   title,
   intro,
   tone = "light",
   align = "left",
-  display = false,
 }: {
   index?: string;
   label?: string;
@@ -367,21 +349,19 @@ export function SectionHeading({
   display?: boolean;
 }) {
   return (
-    <div className={cn("max-w-3xl", align === "center" && "mx-auto text-center")}>
+    <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
       {label ? <Eyebrow tone={tone}>{label}</Eyebrow> : null}
       <h2
         className={cn(
-          display
-            ? "type-display-section"
-            : "text-[1.875rem] font-normal leading-[1.15] tracking-[-0.02em] sm:text-[2.375rem]",
-          label && "mt-3",
+          "type-display-section",
+          label && "mt-2",
           tone === "dark" ? "text-kapur" : "text-arang",
         )}
       >
         {title}
       </h2>
       {intro ? (
-        <p className={cn("mt-4 type-body-lead", tone === "dark" ? "text-kapur/75" : "text-abu")}>
+        <p className={cn("type-body-lead mt-3", tone === "dark" ? "text-kapur/75" : "text-abu")}>
           {intro}
         </p>
       ) : null}
@@ -389,7 +369,7 @@ export function SectionHeading({
   );
 }
 
-/** Judul tengah huruf kapital + garis kecil (HDR). */
+/** Judul tengah tenang. */
 export function CenteredTitle({
   children,
   className,
@@ -399,15 +379,12 @@ export function CenteredTitle({
 }) {
   return (
     <div className={cn("text-center", className)}>
-      <h2 className="text-[1.5rem] font-bold uppercase tracking-[0.04em] text-emas-ink sm:text-[2rem]">
-        {children}
-      </h2>
-      <span aria-hidden className="mx-auto mt-4 block h-[2px] w-12 bg-emas-ink" />
+      <h2 className="type-display-section text-arang">{children}</h2>
     </div>
   );
 }
 
-/** (Lama) garis ukur — kini tidak dipakai; dipertahankan agar impor lama tetap aman. */
+/** Dipertahankan agar impor lama tetap aman. */
 export function MeasureLine(_: { label: string; tone?: "light" | "dark"; className?: string }) {
   return null;
 }
@@ -415,7 +392,7 @@ export function MeasureLine(_: { label: string; tone?: "light" | "dark"; classNa
 /** Penanda konten contoh — agar tidak dikira data asli. */
 export function SampleBadge({ children = "Contoh ilustrasi" }: { children?: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-sharp border border-bata/30 bg-pasir px-2 py-1 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-bata">
+    <span className="inline-flex items-center rounded-full bg-pasir px-3 py-1 text-xs font-medium text-bata">
       {children}
     </span>
   );
