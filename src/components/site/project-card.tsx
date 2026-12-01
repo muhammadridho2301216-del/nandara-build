@@ -31,7 +31,7 @@ export function ProjectCard({
           <div className="aspect-[4/3]" />
         )}
       </div>
-      <p className="mt-4 font-mono text-[0.8125rem] text-abu">
+      <p className="mt-4 text-[0.8125rem] text-abu">
         {[project.jenis, project.kota].filter(Boolean).join(" · ")}
       </p>
       <h3 className="mt-1 text-xl font-normal leading-snug tracking-[-0.01em] text-arang group-hover:text-emas-ink">

@@ -76,7 +76,7 @@ function PantauPage() {
           {state.status === "ok" ? (
             <LogoutButton />
           ) : (
-            <span className="font-mono text-sm text-abu">Pantau Proyek</span>
+            <span className="text-sm text-abu">Pantau Proyek</span>
           )}
         </div>
       </header>
@@ -142,7 +142,7 @@ function Login() {
       <h1 className="text-[2.25rem] font-normal uppercase leading-none tracking-[-0.03em] text-arang sm:text-[2.75rem]">
         Pantau proyek Anda
       </h1>
-      <p className="mt-4 font-mono text-[0.9375rem] leading-relaxed text-beton">
+      <p className="mt-4 text-[0.9375rem] leading-relaxed text-beton">
         Lihat progres, foto laporan, termin pembayaran, dan dokumen proyek Anda kapan saja.
       </p>
       <form onSubmit={onSubmit} className="mt-8 rounded-xl bg-white p-6 sm:p-8">
@@ -291,7 +291,7 @@ function GalleryCard({ items }: { items: GaleriItem[] }) {
                     </a>
                   )}
                   <figcaption className="mt-1.5">
-                    <span className="block font-mono text-xs text-arang">
+                    <span className="block text-xs text-arang">
                       {g.tanggal ? formatDate(g.tanggal) : "Tanggal tidak diketahui"}
                     </span>
                     {g.nama && (
@@ -451,7 +451,7 @@ function Dashboard({ p }: { p: PortalView }) {
       <section className="rounded-xl bg-[#2b2a27] p-6 text-kapur sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <p className="font-mono text-sm text-kapur/70">Halo, {p.namaKlien}</p>
+            <p className="text-sm text-kapur/70">Halo, {p.namaKlien}</p>
             <h1 className="mt-2 text-[1.875rem] font-normal uppercase leading-[1.05] tracking-[-0.02em] sm:text-[2.5rem]">
               {p.judul}
             </h1>
@@ -513,7 +513,7 @@ function Dashboard({ p }: { p: PortalView }) {
               <ol className="space-y-8">
                 {reports.map((l) => (
                   <li key={l.id} className="border-t border-batu pt-5 first:border-0 first:pt-0">
-                    <p className="flex items-center gap-2 font-mono text-sm text-abu">
+                    <p className="flex items-center gap-2 text-sm text-abu">
                       <CalendarDays className="h-4 w-4" aria-hidden /> {formatDate(l.tanggal, true)}
                     </p>
                     <h3 className="mt-1 text-[1.0625rem] text-arang">{l.judul}</h3>

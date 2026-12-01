@@ -187,7 +187,7 @@ function RootComponent() {
         Langsung ke konten
       </a>
       <Header />
-      <main id="konten" className="mx-auto w-full max-w-[1360px] border-x border-garis">
+      <main id="konten" className="mx-auto w-full max-w-[1320px]">
         {/* Halaman anak dirender di sini. Jangan hapus <Outlet />. */}
         <Outlet />
       </main>

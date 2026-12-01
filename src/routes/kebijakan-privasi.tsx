@@ -212,7 +212,7 @@ function KebijakanPrivasiPage() {
       <Section inner="pt-10 md:pt-14">
         <div className="grid gap-12 lg:grid-cols-[16rem_1fr]">
           <nav aria-label="Isi kebijakan" className="lg:sticky lg:top-24 lg:self-start">
-            <p className="font-mono text-[0.8125rem] text-abu">Isi halaman</p>
+            <p className="text-[0.8125rem] font-medium text-abu">Isi halaman</p>
             <ol className="mt-4 space-y-2.5 text-sm">
               {BAGIAN.map((b) => (
                 <li key={b.id}>
@@ -241,7 +241,7 @@ function KebijakanPrivasiPage() {
                 >
                   {b.judul}
                 </h2>
-                <div className="mt-4 space-y-4 text-base leading-relaxed text-beton [&_a]:text-emas-ink [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-arang [&_h3]:pt-2 [&_h3]:font-mono [&_h3]:text-[0.875rem] [&_h3]:text-arang [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+                <div className="mt-4 space-y-4 text-base leading-relaxed text-beton [&_a]:text-emas-ink [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-arang [&_h3]:pt-2 [&_h3]:text-[0.875rem] [&_h3]:font-semibold [&_h3]:text-arang [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
                   {b.isi}
                 </div>
               </section>

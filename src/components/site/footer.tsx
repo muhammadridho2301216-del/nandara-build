@@ -1,32 +1,47 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram } from "lucide-react";
+import { ArrowUpRight, Instagram } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { CONTACT, NAV, SITE, waLink } from "@/content/site";
 
-import { Wordmark } from "./header";
-import { DraftingRule } from "./nandara";
 import { WhatsAppIcon } from "./whatsapp-float";
 
-/** Footer gelap dengan deskripsi Plus Jakarta Sans dan garis pemisah gambar kerja. */
+/** Footer editorial gelap ala Steevlp: ajakan kolaborasi di atas + wordmark besar di tepi bawah. */
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="bg-arang px-5 pb-28 pt-14 text-kapur sm:px-8">
-      <div className="mx-auto w-full max-w-[1296px]">
-        <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
+    <footer className="mt-10 px-3 pb-4 sm:px-5">
+      <div className="mx-auto w-full max-w-[1320px] overflow-hidden rounded-[24px] bg-arang px-6 pb-8 pt-12 text-kapur sm:px-10 md:px-14 md:pt-16">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <Wordmark size="lg" tone="dark" />
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-kapur/80">
-              {SITE.headline}. RAB rinci dan SPK resmi sebelum DP, survei gratis. Melayani{" "}
-              {SITE.area}.
+            <h2 className="heading-4 text-kapur">
+              Siap mulai bangun
+              <br />
+              <span className="text-emas">rumah impian Anda?</span>
+            </h2>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-kapur/70">
+              RAB rinci dan SPK resmi sebelum DP, survei gratis. Melayani {SITE.area}.
             </p>
+            <Button
+              asChild
+              variant="pillWhite"
+              className="mt-6 min-h-11 gap-3 py-1.5 pl-5 pr-1.5 text-sm"
+            >
+              <a href={waLink("konsultasi dan survei gratis")} target="_blank" rel="noreferrer">
+                <span>Konsultasi Gratis</span>
+                <span
+                  aria-hidden
+                  className="grid h-8 w-8 place-items-center rounded-full bg-emas text-arang"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </a>
+            </Button>
           </div>
 
           <div>
-            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-kapur/70">
-              Navigasi
-            </p>
-            <ul className="mt-5 space-y-3">
+            <p className="text-xs font-medium text-kapur/50">Navigasi</p>
+            <ul className="mt-4 space-y-2.5">
               {NAV.map((item) => (
                 <li key={item.to}>
                   <Link
@@ -41,10 +56,8 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-kapur/70">
-              Hubungi kami
-            </p>
-            <ul className="mt-5 space-y-4 text-sm">
+            <p className="text-xs font-medium text-kapur/50">Hubungi kami</p>
+            <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <a
                   href={waLink()}
@@ -76,9 +89,15 @@ export function Footer() {
           </div>
         </div>
 
-        <DraftingRule tone="dark" className="mt-14" />
+        {/* Wordmark raksasa editorial di bagian bawah (DNA Steevlp) */}
+        <div
+          aria-hidden
+          className="mt-14 select-none overflow-hidden whitespace-nowrap border-t border-kapur/12 pt-8 text-center text-[clamp(2.5rem,11vw,8.5rem)] font-semibold leading-none tracking-[-0.04em] text-kapur/90"
+        >
+          Nandara <span className="text-emas">Build</span>
+        </div>
 
-        <div className="mt-6 flex flex-col gap-2 text-xs text-kapur/70 sm:flex-row sm:justify-between">
+        <div className="mt-6 flex flex-col gap-2 text-xs text-kapur/60 sm:flex-row sm:justify-between">
           <p>
             © {year} {SITE.name}
           </p>

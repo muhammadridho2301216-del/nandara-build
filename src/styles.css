@@ -2,22 +2,19 @@
 @source "../src";
 @import "tw-animate-css";
 
-/* Font self-host (lihat design.md §3 & PRD Bagian 12) */
+/* Font self-host (PRD Bagian 12: Plus Jakarta Sans + JetBrains Mono) */
 @import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "@fontsource/jetbrains-mono/latin-500.css";
 @import "@fontsource/jetbrains-mono/latin-700.css";
 
 /*
- * Sistem desain Nandara Build — sumber kebenaran: /design.md & docs/PRD-Nandara-Build.pdf (Bagian 12)
+ * Sistem desain Nandara Build — Minimalis Aesthetic + landing-page-design
  *
- * 1. @theme          → token brand (warna, font, skala display, radius tegas) menjadi utility Tailwind
- *                      contoh: bg-kapur, text-emas-ink, font-mono, rounded-sharp
- * 2. :root           → variabel semantik shadcn/ui dipetakan ke token brand
- * 3. @theme inline   → variabel semantik menjadi utility (bg-background, text-primary, …)
- * 4. @utility        → skala tipografi display & utilitas teknis gambar kerja
- *
- * Aturan kontras: emas murni (emas) TIDAK boleh untuk teks di latar terang.
- * Pakai text-emas-ink. Emas murni hanya untuk latar tombol, garis, dan teks di latar arang.
+ * - Palet resmi PRD Bagian 12: arang, kapur, pasir, garis, emas, emas-ink, bata.
+ * - Named text styles (heading-1..6, title-1..5, body-1..6, button-md/sm, caption-1..5)
+ *   mengikuti skala default Tailwind tanpa ukuran arbitrer & tanpa italic/ultra-bold.
+ * - Aturan font §14.5: JetBrains Mono hanya untuk label mikro/angka teknis, bukan kalimat.
+ * - Kunci zoom cubit tetap dipertahankan pada html.
  */
 
 @theme {
@@ -25,7 +22,7 @@
     "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Palet resmi PRD Bagian 12 ("Block × HDR" — Material Tropis) */
+  /* Palet resmi PRD Bagian 12 */
   --color-arang: #1c1a17;
   --color-beton: #3d3a35;
   --color-abu: #5f584e;
@@ -41,30 +38,27 @@
   --color-danger: #b3261e;
   --color-whatsapp: #25d366;
 
-  /* Skala tipografi display & hierarki "kontraktor gagah" (design.md §14) */
-  --text-display-hero: clamp(2.5rem, 6.2vw, 5.25rem);
-  --text-display-section: clamp(1.875rem, 3.8vw, 3.25rem);
-  --text-heading-sub: clamp(1.375rem, 2.2vw, 1.875rem);
-  --text-heading-card: clamp(1.125rem, 1.4vw, 1.375rem);
-  --text-body-lead: clamp(1.0625rem, 1.25vw, 1.1875rem);
-  --text-body: 1rem;
-  --text-caption: 0.875rem;
-  --text-stat-giant: clamp(2.5rem, 5.2vw, 4.5rem);
-
-  /* Bentuk bersudut tegas / minim radius */
+  /* Skala radius Tailwind */
   --radius-none: 0px;
-  --radius-sharp: 2px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
+  --radius-sharp: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
 
-  --shadow-card: 0 1px 0 rgb(28 26 23 / 0.08), 0 8px 20px -16px rgb(28 26 23 / 0.25);
+  --shadow-card: 0 1px 2px rgb(28 26 23 / 0.04), 0 12px 32px -18px rgb(28 26 23 / 0.14);
 
+  /* Kurva gerak dasar (B7) */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Token motion beUI (§16) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
-  --radius: 4px;
+  --radius: 12px;
   --background: var(--color-kapur);
   --foreground: var(--color-arang);
   --card: #ffffff;
@@ -117,21 +111,27 @@
     -webkit-text-size-adjust: 100%;
     /* Kunci zoom cubit (pinch): hanya geser vertikal/horizontal yang diizinkan. */
     touch-action: pan-x pan-y;
+    scroll-behavior: smooth;
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: 1.65;
+    font-size: 1rem;
+    line-height: 1.5rem;
     -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
   h3 {
+    font-style: normal;
     text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   :focus-visible {
@@ -144,88 +144,244 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Skala tipografi display & hierarki kontraktor gagah */
+/* Named text styles (skala Tailwind: 12, 14, 16, 18, 20, 24, 30, 36, 48, 60px) */
+@utility heading-1 {
+  font-family: var(--font-sans);
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  @media (min-width: 768px) {
+    font-size: 3.75rem;
+    line-height: 1;
+  }
+}
+
+@utility heading-2 {
+  font-family: var(--font-sans);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  @media (min-width: 768px) {
+    font-size: 3rem;
+    line-height: 1;
+  }
+}
+
+@utility heading-3 {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  @media (min-width: 768px) {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+}
+
+@utility heading-4 {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  @media (min-width: 768px) {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+}
+
+@utility heading-5 {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  @media (min-width: 768px) {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
+
+@utility title-1 {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+@utility title-2 {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+@utility title-3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+@utility title-4 {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+@utility body-2 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+@utility body-3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+@utility body-5 {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+@utility body-6 {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+@utility button-md {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+@utility button-sm {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+@utility caption-2 {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+@utility caption-3 {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+@utility caption-4 {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+/* Alias kompatibilitas untuk halaman lain */
 @utility type-display-hero {
   font-family: var(--font-sans);
-  font-size: var(--text-display-hero);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   text-wrap: balance;
+  @media (min-width: 768px) {
+    font-size: 3.75rem;
+    line-height: 1;
+  }
 }
 
 @utility type-display-section {
   font-family: var(--font-sans);
-  font-size: var(--text-display-section);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+  @media (min-width: 768px) {
+    font-size: 3rem;
+    line-height: 1;
+  }
 }
 
 @utility type-heading {
   font-family: var(--font-sans);
-  font-size: var(--text-heading-sub);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 @utility type-card-title {
   font-family: var(--font-sans);
-  font-size: var(--text-heading-card);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
 }
 
 @utility type-body-lead {
   font-family: var(--font-sans);
-  font-size: var(--text-body-lead);
+  font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 400;
-  line-height: 1.6;
-}
-
-@utility type-body {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  font-weight: 400;
-  line-height: 1.65;
-}
-
-@utility type-caption {
-  font-family: var(--font-sans);
-  font-size: var(--text-caption);
-  font-weight: 400;
-  line-height: 1.5;
+  text-wrap: pretty;
+  @media (min-width: 768px) {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
 }
 
 @utility type-stat-giant {
-  font-family: var(--font-mono);
-  font-size: var(--text-stat-giant);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-family: var(--font-sans);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  @media (min-width: 768px) {
+    font-size: 3rem;
+    line-height: 1;
+  }
 }
 
-/* Label teknis mono (satuan, metadata, notasi gambar kerja — tanpa pola "01 — LABEL") */
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 @keyframes nb-rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(32px);
   }
   to {
     opacity: 1;
@@ -234,10 +390,10 @@
 }
 
 @utility animate-rise {
-  animation: nb-rise 0.6s var(--ease-out-soft) both;
+  animation: nb-rise 0.65s var(--ease-out-soft) both;
 }
 
-/* design.md §7: hormati preferensi kurangi gerak */
+/* design.md §7 & B7: hormati preferensi kurangi gerak */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
