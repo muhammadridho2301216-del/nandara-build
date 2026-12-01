@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 
 /**
  * Upload file (khusus admin). Body multipart: "file" + opsional "scope".
- * scope=public  → foto portofolio (gambar saja), disajikan publik lewat /media/:id
+ * scope=public  → foto portofolio & artikel (gambar saja), disajikan publik lewat /media/:id
+ * scope=proyek  → media portofolio (gambar + video MP4/WebM khusus proyek, §16.2),
+ *                 disajikan publik lewat /media/:id
  * scope=private → foto/video galeri & dokumen klien (gambar/video/PDF), hanya lewat
  *                 /api/portal/file/:id
  */
@@ -24,6 +26,7 @@ export const Route = createFileRoute("/api/admin/upload")({
         if (!(file instanceof File))
           return Response.json({ error: "File tidak ada" }, { status: 400 });
         const isPrivate = form?.get("scope") === "private";
+        const isProject = form?.get("scope") === "proyek";
         // File privat = foto progres & dokumen proyek berjalan; publik = portofolio & artikel.
         const allowed = isPrivate
           ? await hasAnyAccess(["proyek", "ubah"])
@@ -31,12 +34,17 @@ export const Route = createFileRoute("/api/admin/upload")({
         if (!allowed) return Response.json({ error: "Tidak diizinkan" }, { status: 403 });
         const checked = await checkUpload(
           file,
-          isPrivate ? ["image", "pdf", "video"] : ["image"],
+          isPrivate ? ["image", "pdf", "video"] : isProject ? ["image", "video"] : ["image"],
           isPrivate
             ? "Format harus JPG, PNG, WebP, MP4, MOV, WebM, atau PDF"
-            : "Format harus JPG, PNG, atau WebP",
+            : isProject
+              ? "Format harus JPG, PNG, WebP, MP4, atau WebM"
+              : "Format harus JPG, PNG, atau WebP",
         );
         if (!checked.ok) return Response.json({ error: checked.error }, { status: checked.status });
+        // Video portofolio khusus proyek: hanya MP4/WebM (MOV tidak untuk publik, §16.2).
+        if (isProject && checked.mime === "video/quicktime")
+          return Response.json({ error: "Format video harus MP4 atau WebM" }, { status: 415 });
         const { bytes, mime } = checked;
         const { getContentStores } = await import("@/server/content-store");
         const stores = getContentStores();

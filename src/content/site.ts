@@ -33,6 +33,7 @@ export const CONTACT = {
   /** Nomor format internasional tanpa + untuk wa.me */
   whatsappIntl: "6285194189182",
   instagram: { handle: "@nandara_build", url: "https://instagram.com/nandara_build" },
+  tiktok: { handle: "@nandara_build", url: "https://www.tiktok.com/@nandara_build" },
   // TODO: isi URL halaman Facebook bisnis yang benar, lalu tampilkan lagi di footer.
   facebook: null as string | null,
 } as const;
