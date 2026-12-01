@@ -17,6 +17,19 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+// Subdomain link.nandara.tech adalah pintu masuk link-in-bio: akar subdomain
+// langsung diarahkan ke /links. Path lain di subdomain itu dan semua host
+// lain tidak terpengaruh.
+const linkSubdomainMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const rawHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  const host = rawHost.replace(/,.*$/, "").replace(/:\d+$/, "").trim().toLowerCase();
+  const { pathname } = new URL(request.url);
+  if (host === "link.nandara.tech" && pathname === "/") {
+    return new Response(null, { status: 302, headers: { location: "/links" } });
+  }
+  return next();
+});
+
 // Start installs this automatically when src/start.ts is absent; defining the
 // file opts out, so re-add it explicitly to keep server functions protected
 // from cross-site requests.
@@ -25,5 +38,5 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [linkSubdomainMiddleware, errorMiddleware, csrfMiddleware],
 }));

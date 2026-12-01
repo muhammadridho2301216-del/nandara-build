@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 
 import { ArticleCard } from "@/components/site/article-card";
 import { Estimator } from "@/components/site/estimator";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Reveal } from "@/components/site/reveal";
 import { TaglineReveal } from "@/components/site/tagline-reveal";
-import { IMAGES, type ResponsiveImage } from "@/content/images";
+import { HERO_VIDEO, IMAGES, type ResponsiveImage } from "@/content/images";
 import { CONTACT, REASONS, SERVICES, SITE, waLink } from "@/content/site";
 import {
   coverImage,
@@ -96,19 +97,47 @@ function Photo({
   );
 }
 
+/**
+ * Media latar hero (design.md §16.3): banner video buatan pemilik, dua sumber
+ * responsif (9:16 HP / 16:9 desktop). Poster & fallback reduced-motion = foto hero.
+ */
+function HeroMedia() {
+  const reduce = useReducedMotion();
+  if (reduce) {
+    return (
+      <Photo
+        image={IMAGES.heroVilla}
+        alt="Fasad rumah modern hasil pembangunan Nandara Build"
+        sizes="(min-width: 1320px) 1280px, 96vw"
+        priority
+        className="absolute inset-0 -z-10 h-full w-full object-cover"
+      />
+    );
+  }
+  return (
+    <video
+      aria-hidden
+      className="absolute inset-0 -z-10 h-full w-full object-cover"
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      poster={IMAGES.heroVilla.src}
+    >
+      <source src={HERO_VIDEO.mobile} media="(max-width: 639px)" type="video/mp4" />
+      <source src={HERO_VIDEO.desktop} type="video/mp4" />
+    </video>
+  );
+}
+
 /* ── 1. Hero (DNA Steevlp): foto cerah tajam, pill badge, CTA pill putih + lingkaran emas, kartu mini pantau ── */
 function Hero() {
   return (
     <section id="home" data-shadcn="homepage-v16" className="px-3 pb-16 pt-3 sm:px-5 lg:pb-20">
       <div className="relative">
         <div className="relative isolate flex min-h-[540px] flex-col justify-end overflow-hidden rounded-[24px] bg-arang sm:min-h-[620px] lg:min-h-[680px]">
-          <Photo
-            image={IMAGES.heroVilla}
-            alt="Fasad rumah modern hasil pembangunan Nandara Build"
-            sizes="(min-width: 1320px) 1280px, 96vw"
-            priority
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
-          />
+          <HeroMedia />
           {/* Foto dibiarkan cerah: hanya sudut bawah-kiri diberi teduh lembut seperlunya untuk keterbacaan judul */}
           <div
             aria-hidden
