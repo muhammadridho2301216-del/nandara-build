@@ -452,6 +452,11 @@ Pemilik memprotes intro halaman Portofolio ("Proyek bangun dan renovasi yang sud
 - **Portofolio mendukung video MP4/WebM**: item media proyek punya `kind: "image" | "video"` (data lama tanpa `kind` = gambar). Video **hanya role `galeri`** — foto sebelum/sesudah selalu gambar (ditegakkan di UI admin + skema validasi). Upload video portofolio lewat scope `proyek` di `/api/admin/upload` (maks 50 MB; MOV ditolak untuk publik). Kartu proyek & strip homepage memutar video cover otomatis (muted, loop, tanpa suara) dengan badge mikro `label-mono` "Video"; halaman detail memutar video galeri dengan kontrol pemutar.
 - **Portofolio terkelompok per kategori** (keputusan pemilik, 1 Des 2026 malam): halaman `/portofolio` TIDAK menampilkan satu grid panjang. Proyek terbit dikelompokkan per jenis pekerjaan — tiap kategori jadi satu seksi dengan heading kategori (`label-mono` emas-ink) + grid kartu ringkas di bawahnya, berlaku sama di HP dan desktop. Filter kategori tetap jalan: memilih satu kategori hanya menampilkan seksi itu; "Semua" menampilkan semua seksi berurutan. Satu seksi pada tampilan "Semua" maks **6 kartu**; bila lebih, tampilkan 6 + tautan "Lihat semua <kategori>" yang mengaktifkan filter kategori itu.
 
+### 16.4 Cover /links = Banner Video 16:9 (keputusan pemilik, 2 Des 2026 malam)
+
+- Cover di puncak halaman `/links` (yang sebelumnya foto `heroVilla`) diganti **banner video hero yang sama dengan homepage** (§16.3), tetapi **hanya sumber 16:9 (`HERO_VIDEO.desktop`) untuk semua viewport** — area cover /links memang tampil landscape juga di HP, jadi sumber 9:16 tidak dipakai di halaman ini.
+- Pola pemutaran sama seperti hero homepage: `autoPlay`, `muted`, `loop`, `playsInline`, `preload="metadata"`, poster = foto `heroVilla`; pada `prefers-reduced-motion` video tidak dirender dan foto yang tampil. Chip "Jawa Timur" dan logo menimpa tepi bawah tidak berubah.
+
 ### 16.3 Banner Video Hero (keputusan pemilik, 1 Des 2026 malam)
 
 - Media latar hero homepage adalah **banner video buatan pemilik** (`src/assets/hero-desktop.mp4` & `hero-mobile.mp4`, diekspor lewat `HERO_VIDEO` di `src/content/images.ts`): alur gambar kerja garis emas → realisasi fasad Klojen → kartu proyek → tagline "Dari gambar, jadi rumah." → logo. Video bersifat dekoratif (`aria-hidden`); judul, scrim, CTA, strip statistik, dan kartu mini /pantau di atasnya tidak berubah.

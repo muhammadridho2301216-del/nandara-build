@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,7 +16,7 @@ import { LogoMark } from "@/components/site/logo-mark";
 import { Reveal } from "@/components/site/reveal";
 import { TikTokIcon } from "@/components/site/social-icons";
 import { WhatsAppIcon } from "@/components/site/whatsapp-float";
-import { IMAGES } from "@/content/images";
+import { HERO_VIDEO, IMAGES } from "@/content/images";
 import { CONTACT, SITE, waLink } from "@/content/site";
 import { getPublishedProjects } from "@/lib/content.functions";
 import { coverImage, mediaUrl } from "@/lib/content-types";
@@ -61,6 +62,39 @@ const SOCIALS = [
   { label: `TikTok ${CONTACT.tiktok.handle}`, href: CONTACT.tiktok.url, Icon: TikTokIcon },
 ] as const;
 
+/**
+ * Cover /links (design.md §16.4): banner video hero yang sama dengan homepage,
+ * tetapi hanya sumber 16:9 untuk semua viewport — area cover memang tampil
+ * landscape juga di HP. Reduced-motion: foto saja, pola §16.3.
+ */
+function CoverMedia() {
+  const reduce = useReducedMotion();
+  if (reduce) {
+    return (
+      <img
+        src={IMAGES.heroVilla.src}
+        srcSet={IMAGES.heroVilla.srcSet}
+        sizes="480px"
+        alt="Hasil proyek Nandara Build"
+        className="aspect-[16/10] w-full object-cover"
+      />
+    );
+  }
+  return (
+    <video
+      aria-hidden
+      src={HERO_VIDEO.desktop}
+      poster={IMAGES.heroVilla.src}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      className="aspect-[16/10] w-full object-cover"
+    />
+  );
+}
+
 function LinksPage() {
   const { featured } = Route.useLoaderData();
   const featuredCover = featured ? coverImage(featured) : undefined;
@@ -72,13 +106,7 @@ function LinksPage() {
         <Reveal>
           {/* Cover + logo menimpa tepi bawah */}
           <div className="relative overflow-hidden rounded-[24px] bg-pasir">
-            <img
-              src={IMAGES.heroVilla.src}
-              srcSet={IMAGES.heroVilla.srcSet}
-              sizes="480px"
-              alt="Hasil proyek Nandara Build"
-              className="aspect-[16/10] w-full object-cover"
-            />
+            <CoverMedia />
             <span className="absolute bottom-3 right-3 rounded-full bg-arang/85 px-3 py-1 text-xs font-medium text-kapur">
               Jawa Timur
             </span>
